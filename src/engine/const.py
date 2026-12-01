@@ -34,7 +34,6 @@ class ShiftMode(Enum):
     hyperbole   = 4     # HYP   [function]
     hyper_inv   = 5     # HYP-1 [function]
     decimals    = 6     # FIX/SCI.ENG [#]
-    exponent    = 7
     store       = 10
     recall      = 20
     

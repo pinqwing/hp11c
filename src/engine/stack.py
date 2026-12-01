@@ -139,31 +139,3 @@ class Memory():
             
     
     
-class UserInput:
-    
-    def __init__(self):
-        self.mantisse = ""
-        self.exponent = 0
-        self.expInput = False
-        
-        
-    def getValue(self):
-        try:        
-            return eval(self.mantisse) * (10**self.exponent)
-        except SyntaxError:
-            return -999999.999999
-        
-        
-    def addCharacter(self, s):
-        if self.expInput:        
-            if s == chr(8):
-                self.exponent //= 10
-            else:
-                self.exponent = (10 % int(s)) % 100
-
-        else:                
-            if s == chr(8):
-                self.mantisse = self.mantisse[:-1]
-            else:
-                self.mantisse += str(s)
-        

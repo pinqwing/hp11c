@@ -28,6 +28,7 @@ class fancytype(type):
 class CalculatorFunction(metaclass = fancytype):
     _subclasses_ = {}
     numeric      = False
+    returnMode   = ShiftMode.none
      
     @classmethod
     def registerSubclasses(cls):
@@ -47,7 +48,7 @@ class CalculatorFunction(metaclass = fancytype):
 
     @classmethod
     def retVal(cls):
-        return ShiftMode.plain
+        return cls.returnMode
 
         
     @classmethod
@@ -130,7 +131,6 @@ CF_hyperbolic           = ShiftKey.spawn("CF_hyperbolic",       caption = "HYP",
 CF_hyperbolicInv        = ShiftKey.spawn("CF_hyperbolicInv",    caption = "HYP^-1", mode = ShiftMode.hyper_inv)
 CF_storeValue           = ShiftKey.spawn("CF_storeValue",       caption = "STO",    mode = ShiftMode.store)
 CF_recallValue          = ShiftKey.spawn("CF_recallValue",      caption = "RCL",    mode = ShiftMode.recall)
-CF_enterExponent        = ShiftKey.spawn("CF_enterExponent",    caption = "EEX",    mode = ShiftMode.exponent)
 
 
 
@@ -148,6 +148,7 @@ _clearReg   = lambda this: this.clearReg()
 _clearStat  = lambda this: this.clearSigma()
 
 CF_switchOn             = CalculatorFunction.spawn("CF_switchOn",           caption = "ON")
+CF_enterExponent        = CalculatorFunction.spawn("CF_enterExponent",      caption = "EEX")
 CF_lastX                = CalculatorFunction.spawn("CF_lastX",              caption = "LSTx", __exec__ = _lastX)
 CF_clearX_Register      = CalculatorFunction.spawn("CF_clearX_Register",    caption = "CLx",  __exec__ = _clearX)
 CF_clearRegisters       = CalculatorFunction.spawn("CF_clearRegisters",     caption = "REG",  __exec__ = _clearReg)
@@ -164,13 +165,3 @@ CF_round                = CalculatorFunction.spawn("CF_round",              capt
         
 CalculatorFunction.registerSubclasses()
 
-if __name__ == '__main__':
-    import inspect, sys
-    
-    for name, cls in inspect.getmembers(sys.modules[__name__], inspect.isclass):
-        if name.startswith("CF_"):
-            print (f"""
-    def test_{name}(self):
-        clc = self.calculator()
-        clc.execute(FN_NOP)
-            """)

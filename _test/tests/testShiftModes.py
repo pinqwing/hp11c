@@ -29,10 +29,6 @@ class TestShiftModes(CustomTestCase):
         clc.execute(CF_shiftG)
         self.assertEqual(clc.shiftMode, ShiftMode.gMode)
         
-        clc.execute(XF_NOP)
-        self.assertEqual(clc.shiftMode, ShiftMode.plain)
-        
-        
         clc.execute(CF_shiftF)
         self.assertEqual(clc.shiftMode, ShiftMode.fMode)
         

@@ -1,5 +1,5 @@
 import math
-from engine.const import AngularMode
+from engine.const import AngularMode, ShiftMode
 from engine.calculatorFunction import CalculatorFunction
 import cmath
 
@@ -25,6 +25,8 @@ class CF_convertToRadians(CalculatorFunction):
 
     
 class GoniometricFunction(CalculatorFunction):
+    returnMode = ShiftMode.plain
+    
     @classmethod
     def __exec__(cls, this):
         radians = this.toRadians(this.x) 

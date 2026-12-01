@@ -6,8 +6,9 @@ from engine.const import Number, ShiftMode
 
 
 class ArithmeticFunction(CalculatorFunction):
-    argCount = -1
-    fn = lambda *args: 0.0
+    argCount    = -1
+    returnMode  = ShiftMode.plain
+    fn          = lambda *args: 0.0
 
     @classmethod
     def __exec__(cls, this):

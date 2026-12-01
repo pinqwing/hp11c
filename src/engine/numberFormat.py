@@ -11,6 +11,7 @@ class DisplayMode(Enum):
 
 DIGITS = string.digits + "+- "
 
+
 class NumberFormat:
     
     def __init__(self, size = 11, decimalSeparator = '.', thousandGrouper = ' ', mode = DisplayMode.fixed, precision = 4):
@@ -20,6 +21,13 @@ class NumberFormat:
         self.mode       = mode
         self.precision  = precision
 
+
+    def setFormat(self, displayFormat):
+        self.sepDec     = displayFormat.sepDec
+        self.sep1000    = displayFormat.sep1000
+        self.mode       = displayFormat.mode
+        self.precision  = displayFormat.precision
+        
         
     def toString(self, x: Number, precision = -1, mode = DisplayMode.default):
         x = Number(x)
@@ -77,7 +85,7 @@ class NumberFormat:
         return f"{mantisse:<{width}}{exponent}"     
     
 
-class EnterExponent(NumberFormat):    
+class EnterExponentFormat(NumberFormat):    
 
     def __init__(self, mantisse, *args, **kwargs):
         super().__init__(*args, **kwargs)

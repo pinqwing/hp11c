@@ -6,6 +6,7 @@ import math
 from _testBasics import TestMaker
 from _testCase import CustomTestCase
 from engine.arithmeticFunction import CF_operatorDiv
+from engine.states import NormalInput, Ready
 
 FN_NOP = CalculatorFunction.spawn("NOP", exec = lambda this: None)  # @UndefinedVariable
 
@@ -39,6 +40,7 @@ class TestCalculatorFunctions(CustomTestCase):
 
     def test_CF_shiftModes(self):
         clc = self.calculator()
+        self.assertEqual(clc.shiftMode, ShiftMode.plain)
         for fn in ShiftKey.__subclasses__():
             clc.execute(fn)
             self.assertEqual(clc.shiftMode, fn.mode)
@@ -95,11 +97,13 @@ class TestCalculatorFunctions(CustomTestCase):
     def test_numericEntry1(self): 
         clc = self.calculator()
         clc.execute(CF_number_1)
-        self.assertTrue(clc.receivingInput)
+        self.assertIsInstance(clc.state, NormalInput)
+        
         self.assertEqual(clc.x, 1.0)
         
         clc.execute(CF_shiftF)
-        self.assertFalse(clc.receivingInput)
+        self.assertIsInstance(clc.state, Ready)
+
         
         
     def test_numericEntry2(self):

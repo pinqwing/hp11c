@@ -4,6 +4,7 @@ from engine import *
 import math
 from _testBasics import TestMaker
 from _testCase import CustomTestCase
+from engine.states import NormalInput, EnterExponent
 
 
 testdata = {
@@ -105,14 +106,15 @@ class TestCalculator(CustomTestCase):
             tst = 1000 * i
             clc.enter(tst)
             clc.setShiftMode(ShiftMode.store)
-            clc.addToInput(str(i))
+            nmb = NumberKey.spawn(f"testNumber{i}", caption = str(i))
+            nmb.execute(clc)
         
             self.assertEqual(clc.memory[i], tst)
             clc.enter(12345)
             self.assertNotEqual(clc.x, tst)
             
             clc.setShiftMode(ShiftMode.recall)
-            clc.addToInput(str(i))
+            nmb.execute(clc)
             self.assertEqual(clc.x, tst)
             
         
@@ -157,6 +159,17 @@ class TestCalculator(CustomTestCase):
         self.assertEqual(clc.memory[9], 2.5)
         
         
+    def test_enterNumber(self):
+        clc = self.calculator()
+        clc.execute(CF_number_1)
+        clc.execute(CF_decimalPoint)
+        clc.execute(CF_number_3)
+        
+        self.assertEqual(clc.x, 1.3)
+        self.assertEqual(clc.shiftMode,   ShiftMode.plain)
+        
+        
+        
     def test_enterExponent(self):
         clc = self.calculator()
         clc.execute(CF_number_1)
@@ -166,28 +179,37 @@ class TestCalculator(CustomTestCase):
         self.assertEqual(clc.x, 123.)
         self.assertEqual(clc.shiftMode,   ShiftMode.plain)
 
-        print(clc.currentDisplay())
-                
         clc.execute(CF_enterExponent)
-        self.assertEqual(clc.shiftMode,    ShiftMode.exponent)
-        
-        print(clc.currentDisplay())
-        
         clc.execute(CF_number_4)
-        print(clc.currentDisplay())
         clc.execute(CF_enter)
         
-        print(clc.currentDisplay())
+        # print(clc.currentDisplay())
         self.assertEqual(clc.x, 1230000.)
         self.assertEqual(clc.shiftMode,   ShiftMode.plain)
-        self.assertEqual(clc.display.mode, DisplayMode.fixed)
+        self.assertEqual(clc.displayFormat.mode, DisplayMode.fixed)
         
         
     
+    def test_enterNegativeExponent(self):
+        clc = self.calculator()
+        clc.execute(CF_number_1)
+        clc.execute(CF_number_2)
+        clc.execute(CF_number_3)
+        clc.execute(CF_changeSign)
+        self.assertEqual(clc.x, -123.)
+        self.assertIsInstance(clc.state, NormalInput)
+        
+        clc.execute(CF_enterExponent)
+        self.assertIsInstance(clc.state, EnterExponent)
+        clc.execute(CF_number_4)
+        clc.execute(CF_number_5)
+        clc.execute(CF_changeSign)
+        self.assertEqual(clc.state.exponent, -45)
+        
         
         
         
             
 if __name__ == '__main__':
     from _testBasics import testUnit    
-    testUnit()
+    testUnit() # (testOnly=TestCalculator.test_enterExponent)
