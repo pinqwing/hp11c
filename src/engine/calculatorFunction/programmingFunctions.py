@@ -74,7 +74,7 @@ class CF_singleStep(CalculatorFunction):
 
 
 class CF_test_x_lt_0(CalculatorFunction):
-    "x&lt;0"
+    "x<0"
 
 
 class CF_test_x_eq_0(CalculatorFunction):
@@ -91,10 +91,6 @@ class CF_test_x_gt_0(CalculatorFunction):
 
 class CF_test_x_gt_y(CalculatorFunction):
     "x>y"
-
-
-class CF_average(CalculatorFunction):
-    "x̄"
 
 
 class CF_test_x_ne_0(CalculatorFunction):

@@ -74,6 +74,7 @@ class Stack(deque):
     t = property(lambda s: s[3])
 
 
+class MemoryError(KeyError): pass
 
 class Memory():
     def __init__(self, size = 100):
@@ -83,14 +84,14 @@ class Memory():
 
     def __setitem__(self, key, value):
         if key not in self.__items__:
-            raise KeyError(f"Not a memory register: '{key}'")
+            raise MemoryError(f"Not a memory register: '{key}'")
         else:
             self.__items__[key] = Number(value)    
             
             
     def __getitem__(self, key):
         if key not in self.__items__:
-            raise KeyError(f"Not a memory register: '{key}'")
+            raise MemoryError(f"Not a memory register: '{key}'")
         else:
             return self.__items__[key]    
             

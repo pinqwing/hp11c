@@ -39,10 +39,14 @@ class CalculatorFunction(metaclass = fancytype):
         
         
     @classmethod
-    def getCaption(cls):
+    def bareCaption(cls):
         caption = cls.caption if hasattr(cls, "caption") else cls.__doc__
-        if caption is None: caption = ""
+        return str("" if caption is None else caption) 
         
+        
+    @classmethod
+    def getCaption(cls):
+        caption = cls.bareCaption()
         return str(re.sub(r"\^(.+)", r"<sup>\1</sup>", str(caption)))
 
 
@@ -61,6 +65,12 @@ class CalculatorFunction(metaclass = fancytype):
     def __exec__(cls, this): ...
 
 
+    @classmethod
+    def all(cls):
+        for sub in cls._subclasses_.values():
+            yield sub
+            
+            
     @classmethod
     def find(cls, caption):
         return cls._subclasses_.get(caption.upper())

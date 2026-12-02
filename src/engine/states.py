@@ -1,6 +1,6 @@
 from engine.numberFormat import NumberFormat, EnterExponentFormat
 from engine.calculatorFunction import CF_enterExponent
-from engine.arithmeticFunction import CF_changeSign
+from engine.calculatorFunction.arithmeticFunction import CF_changeSign
 
 DISPLAY_SIZE = 11
 

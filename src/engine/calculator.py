@@ -1,7 +1,7 @@
 import string
-from engine.stack import Stack, Memory
-from engine.arithmeticFunction import *
-from engine.stackFunction import *
+from engine.stack import Stack, Memory, MemoryError
+from engine.calculatorFunction.arithmeticFunction import *
+from engine.calculatorFunction.stackFunction import *
 from enum import Enum
 
 from engine.calculatorFunction import CF_switchOn
@@ -9,6 +9,8 @@ from engine.buttonFunction import ButtonFunctions
 from engine import AngularMode
 from engine.numberFormat import NumberFormat, DisplayMode
 from engine.states import NormalInput, EnterExponent, Ready
+from engine.calculatorFunction.statisticalFunctions import StatisticalError
+
 
 
 class DisplayFormat:
@@ -18,6 +20,15 @@ class DisplayFormat:
         self.mode       = mode
         self.precision  = decimals
 
+
+
+class ErrorCondition(RuntimeError):
+    
+    def __init__(self, nr, info = ""):
+        self.nr     = nr
+        self.info   = info
+        super().__init__(f"error {nr} ({info})")
+        
 
         
         
@@ -35,6 +46,7 @@ class HP11C(Stack):
         self.memory         = Memory(20)
         self.shiftMode      = ShiftMode.plain
         self.state          = Ready(self)
+        self.buttons.help()
         
 
     def execute(self, function):
@@ -129,28 +141,59 @@ class HP11C(Stack):
     def currentDisplay(self):   
         return self.display
 
-    
-    def calculatorKey(self, tag):
+        
+    def _processButton(self, button):
+        if button is not None:    
+            function = button.getFunction(self.shiftMode)
+            if function == CF_switchOn:
+                return self.QUIT
+            else:
+                try: 
+                    self.execute(function)
+                except ValueError as e:
+                    raise ErrorCondition(0, e.args[0])
+                except OverflowError as e:
+                    raise ErrorCondition(1, e.args[1])
+                except StatisticalError as e:
+                    raise ErrorCondition(2, e.args[1])
+                except MemoryError as e:
+                    raise ErrorCondition(3, e.args[0])
+                
+        return self.currentDisplay()
+
+
+    def inputByTag(self, tag):
         button   = self.buttons.get(tag)
-        function = button.getFunction(self.shiftMode)
-        if function == CF_switchOn:
-            return self.QUIT
-        else: 
-            self.execute(function)
-            return self.currentDisplay()
+        return self._processButton(button)
+    
+    
+    def inputByKey(self, key, code, shiftKey, ctrlKey, altKey):
+        button = self.buttons.fromKey(key)
+        if button is not None:
+            if shiftKey: self.setShiftMode(ShiftMode.fMode)
+            if altKey:   self.setShiftMode(ShiftMode.gMode)
+        return self._processButton(button)
+        
+    
+if __name__ == '__main__':
+    
+    # for tag, bfn in ButtonFunctions().items():
+    #     key = tag if len(tag) == 1 else " "
+    #     print(bfn.key, bfn)
 
-    
-    def keyboardKey(self, key, code, shiftKey, ctrlKey, altKey):
-        if key in string.digits + ".":
-            return self.calculatorKey(key)
+    try:
+        try:
+            math.sqrt(-1)
+            
+        except ValueError as e:
+            raise ErrorCondition(0, e.args[0])
+        except OverflowError as e:
+            raise ErrorCondition(1, e.args[1])
+        except StatisticalError as e:
+            raise ErrorCondition(2, e.args[1])
+        except MemoryError as e:
+            raise ErrorCondition(3, e.args[0])
+    except ErrorCondition as e:
+        print(e)
         
-        else:
-            function = CalculatorFunction.find(key) # todo: shiftmode
-            if function is not None:
-                self.execute(function)
-                return self.currentDisplay()
-    
-    
-        
-
-        
+    print("done")

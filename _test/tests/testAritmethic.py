@@ -3,7 +3,7 @@ from _testBasics import TestMaker
 
 
 from _testCase import CustomTestCase
-from engine.arithmeticFunction import ArithmeticFunction
+from engine.calculatorFunction.arithmeticFunction import ArithmeticFunction
 from engine import *
 
 class TestArithmeticFunction(CustomTestCase):

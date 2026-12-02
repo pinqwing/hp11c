@@ -12,9 +12,18 @@ BUTTONS = [
           ]   
              
 
+KBD_EVTS = [
+    ['a',   'b',    'c',    'd',    'e',      'n',     '7',    '8',    '9',    '/'],
+    ['l',   'h',    's',    'k',    't',      'x',     '4',    '5',    '6',    '*'],
+    [';',   'q',    'r',    'y',    'Delete', 'Enter', '1',    '2',    '3',    '-'],
+    ["✖",   'f',    'g',    ']',    '[',       "",     '0',    '.',    '=',    '+'],           
+          ]   
+             
+
 
 class ButtonFunction:
-    index     = -1
+    index   = -1
+    key     = None
           
     def __init__(self, fMode = None, plain = None, gMode = None, css = {}, 
                  captions = True, default = XF_NOP, **specialFunctions):
@@ -47,7 +56,22 @@ class ButtonFunction:
 
     def __call__(self, mode: ShiftMode):
         self.getFunction(mode)()
-                
+            
+            
+    def __doc__(self):
+        def getCaption(mode):
+            fn = self.functions.get(mode, False)
+            return fn.bareCaption() if fn else "n/a"
+         
+        key = '\u1F6AD' if self.key is None else str(self.key)
+        
+        return [
+            f"{self.index:^8}",
+            f"{getCaption(ShiftMode.plain):^8}",
+            f"{getCaption(ShiftMode.fMode):^8}",
+            f"{getCaption(ShiftMode.gMode):^8}",
+            f"{key:>8}"
+            ]    
 
     def getFunction(self, mode: ShiftMode, default = None):
         function = self.functions[mode]
@@ -63,8 +87,8 @@ class ButtonFunction:
         tag         = self.name
         gFunction   = self.getFunction(ShiftMode.gMode) 
         pFunction   = self.getFunction(ShiftMode.plain)
-        gCaption    = gFunction.getCaption()
-        pCaption    = pFunction.getCaption()
+        gCaption    = gFunction.getCaption() if self.showCaps else ""
+        pCaption    = pFunction.getCaption() if self.showCaps else ""
         
         return f"""
         <div id="{tag}" class="button" style="top: {self.y}px; left: {self.x}px; {self.css}">
@@ -93,7 +117,9 @@ class ButtonFunction:
                 "cos":   ButtonFunction(CF_indirectOperation, CF_cosinus, CF_arcCosinus, hyperbole = CF_cosh, hyper_inv = CF_arcCosh),
                 "div":   ButtonFunction(CF_test_x_le_y, CF_operatorDiv, CF_test_x_lt_0),
                 "eex":   ButtonFunction(CF_convertToCartesian, CF_enterExponent, CF_convertToPolar),
-                "enter": ButtonFunction(CF_randomNumber, CF_enter, CF_lastX, css = {"height": f'{68 + 128}px', "padding-top": "13px"}, captions = False),
+                "enter": ButtonFunction(CF_randomNumber, CF_enter, CF_lastX, 
+                                        css = {"height": f'{68 + 128}px', "padding-top": "13px", "background-image": "url('enter.png')"},
+                                        captions = False),
                 "exp":   ButtonFunction(CF_userKeyB, CF_exponent, CF_logarithmNatural),
                 "f":     ButtonFunction(CF_shiftF, CF_shiftF, CF_shiftF, css = {"background-image": "url('keyf.png')"}, captions = False),
                 "g":     ButtonFunction(CF_shiftG, CF_shiftG, CF_shiftG, css = {"background-image": "url('keyg.png')"}, captions = False),
@@ -124,19 +150,70 @@ class ButtonFunctions(dict):
         super().__init__()
         self.update(ButtonFunction.links())
         self._assignIndices()
+        self._assignShortcutKeys()
         
         
-    def _assignIndices(self):
+    def _iterFunctions(self):
         for y, row in enumerate(BUTTONS, 1):
             for x, tag in enumerate(row, 1):
                 bf = self.get(tag, False)
-                if bf: 
-                    bf.index = 10*y + x % 10
-                    bf.name  = tag
+                if bf:
+                    yield(bf, tag, x, y)
+                   
+                     
+    def _assignShortcutKeys(self):
+        self.keys = {}
+        for bf, tag, x, y in self._iterFunctions():
+            key             = KBD_EVTS[y-1][x-1].lower()
+            assert key not in self.keys
+            self.keys[key]  = bf
+            self[tag].key   = key 
+            
+            
+    def _assignIndices(self):
+        for bf, tag, x, y in self._iterFunctions():
+            bf.index = 10*y + x % 10
+            bf.name  = tag
+        
+        
+    def fromKey(self, key):
+        return self.keys.get(key.lower())
+    
+    
+    def help(self):
+        import unicodedata
+        
+        def pad_left(tekst, breedte):
+            extra = sum(1 for c in tekst if unicodedata.combining(c))
+            return f"{tekst:>{breedte + extra}}"
+        
+        
+        none = ["        " for i in range(5)]
+        rows = [[none * 10 for x in range(10)] for y in range(4)]
+        for bf, tag, x, y in self._iterFunctions():
+            rows[y-1][x-1] = bf.__doc__()
+        
+        print("     ", "   ".join(['-'*8] * 10))
+        for row in rows:
+            for i in range(5):
+                print(f'{("", "", "f:", "g:", "key:")[i]:5}', end =" ") 
+                for key in row: 
+                    print(pad_left(key[i], 8), end = " | ")
+                print()
+            print("     ", "   ".join(['-'*8] * 10))
+            
         
 
 
 
 if __name__ == '__main__':
+    """
+    NB: special cases for ENTER, f & g:
+        <div id="enter" class="button" style="top: 538px; left: 614px; height: 196px; padding-top: 13px; background-image: url('enter.png')">
+        <div id="f" class="button" style="top: 666px; left: 186px; background-image: url('keyf.png')">
+        <div id="g" class="button" style="top: 666px; left: 293px; background-image: url('keyg.png')">
+    """
     for b in sorted(ButtonFunctions().values(), key = lambda b: b.y * 10 + b.x):
         print(b.generateHtml())
+    
+    # ButtonFunctions().help()

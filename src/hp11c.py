@@ -6,7 +6,7 @@ from PyQt5.Qt import *  # @UnusedWildImport
 from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage
 
 import hp11cDebug
-from engine.calculator import HP11C, AngularMode
+from engine.calculator import HP11C, AngularMode, ErrorCondition
 
 
 class DisplayLabel(Enum):
@@ -33,14 +33,14 @@ class HtmlBridge(QObject):
 
     @pyqtSlot(str)  
     def buttonClicked(self, tag):
-        print(f"Klik ontvangen voor: {tag}")
+        # print(f"Klik ontvangen voor: {tag}")
         self.displayText(self.onClick(tag))
 
     
     @pyqtSlot(str)  
     def keyPressed(self, event):
         event = json.loads(event)
-        print(f"ontvangen voor: {event}")
+        # print(f"ontvangen voor: {event}")
         text = self.onKeyPress(event)
         if text is not None:
             self.displayText(text)
@@ -64,6 +64,7 @@ class HP11cUI(QWebEngineView):
     
     class WebPage(QWebEnginePage):
         def javaScriptConsoleMessage(self, level, message, lineNumber, sourceID):
+            return
             print(f"JsConsole({Path(sourceID).name}: {lineNumber}) - {message}")        
 
         
@@ -95,30 +96,35 @@ class HP11cUI(QWebEngineView):
         QTimer.singleShot(500, lambda: self.sync())
 
 
+    def _processCommand(self, call, *args, **kwargs):
+        try:
+            text = call(*args, **kwargs)
+        except ErrorCondition as e:
+            return f"error {e.nr}"
+        
+        if text == HP11C.QUIT:
+            QApplication.instance().quit()
+        
+        self.debugger.sync()
+        return self.calculator.currentDisplay()
+        
+        
     def keyClicked(self, tag):
         if tag == HP11C.DEBUG:
             self.toggleDebugger()
         else:
-            text = self.calculator.calculatorKey(tag)
-            self.debugger.sync()
-            
-            if text == HP11C.QUIT:
-                QApplication.instance().quit()
-            
-        return self.calculator.currentDisplay()
-       
-        
+            return self._processCommand(self.calculator.inputByTag, tag)
+
+
     def keyPressed(self, keyboardEvent):
         if keyboardEvent.get("key", "") == "?":
             self.toggleDebugger()
         else:
-            self.calculator.keyboardKey(**keyboardEvent)
-            self.debugger.sync()
-        return self.calculator.currentDisplay()
+            return self._processCommand(self.calculator.inputByKey, **keyboardEvent)
 
         
     def setAngularMode(self, mode: AngularMode):
-        self.bridge.displayText(mode.value, DisplayLabel.angle)
+        self.bridge.displayText(mode.getCaption(), DisplayLabel.angle)
         self.bridge.showHideLabel(DisplayLabel.angle, visible = True)
         
         

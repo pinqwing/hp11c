@@ -1,10 +1,10 @@
 from engine.const                import *
 from engine.calculatorFunction   import *
-from engine.arithmeticFunction   import *
-from engine.goniometricFunction  import *
-from engine.programmingFunctions import *
-from engine.stackFunction        import *
-from engine.statisticalFunctions import *
+from engine.calculatorFunction.arithmeticFunction   import *
+from engine.calculatorFunction.goniometricFunction  import *
+from engine.calculatorFunction.programmingFunctions import *
+from engine.calculatorFunction.stackFunction        import *
+from engine.calculatorFunction.statisticalFunctions import *
 from engine.calculatorFunction   import *
 from engine.numberFormat         import DisplayMode
 

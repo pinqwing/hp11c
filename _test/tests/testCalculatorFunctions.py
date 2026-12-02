@@ -5,7 +5,7 @@ from engine.const import AngularMode
 import math
 from _testBasics import TestMaker
 from _testCase import CustomTestCase
-from engine.arithmeticFunction import CF_operatorDiv
+from engine.calculatorFunction.arithmeticFunction import CF_operatorDiv
 from engine.states import NormalInput, Ready
 
 FN_NOP = CalculatorFunction.spawn("NOP", exec = lambda this: None)  # @UndefinedVariable

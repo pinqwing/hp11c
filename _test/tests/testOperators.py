@@ -3,7 +3,7 @@ from _testBasics import TestMaker
 
 
 from _testCase import CustomTestCase
-from engine.arithmeticFunction import CF_operatorPlus, CF_operatorMin,\
+from engine.calculatorFunction.arithmeticFunction import CF_operatorPlus, CF_operatorMin,\
     CF_operatorMul, CF_operatorDiv, CF_operatorPower
 
 class TestOperators(CustomTestCase):
