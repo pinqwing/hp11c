@@ -159,7 +159,21 @@ class TestArithmeticFunction(CustomTestCase):
         self.assertAlmostEqual(self.calculator.x, tst, delta = 0.00001)
         
 
-
+    def test_CF_combinations(self):
+        tst = 252
+        fn  = CF_combinations
+        self.calculator.execute(CF_swap_x_y)
+        self.calculator.execute(fn)
+        self.assertAlmostEqual(self.calculator.x, tst, delta = 0.00001)
+        
+    
+    def test_CF_permutations(self):
+        tst = 30240
+        fn  = CF_permutations
+        self.calculator.execute(CF_swap_x_y)
+        self.calculator.execute(fn)
+        self.assertAlmostEqual(self.calculator.x, tst, delta = 0.00001)
+        
     
                 
         

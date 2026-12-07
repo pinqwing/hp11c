@@ -1,7 +1,6 @@
 from engine.calculator import HP11C
 from engine import *
 
-import math
 from _testBasics import TestMaker
 from _testCase import CustomTestCase
 from engine.states import NormalInput, EnterExponent
@@ -82,7 +81,7 @@ class TestCalculator(CustomTestCase):
             clc.decimals    = 4
             for x, s in dataPairs:
                 clc.setX(x)
-                self.assertEqual(clc.currentDisplay(), s, f"for {mode.name}: {x}")
+                self.assertEqual(clc.primaryDisplay(), s, f"for {mode.name}: {x}")
 
 
     def test_DisplayNegative(self):
@@ -92,9 +91,9 @@ class TestCalculator(CustomTestCase):
             for x, s in dataPairs:
                 clc.setDisplayMode(mode)
                 clc.setX(x)
-                positive = clc.currentDisplay()
+                positive = clc.primaryDisplay()
                 clc.setX(-x)
-                negative = clc.currentDisplay()
+                negative = clc.primaryDisplay()
                 
                 self.assertEqual(positive[0], " ", f"missing space for {mode.name}: {x}")
                 self.assertEqual(negative, '-' + positive[1:], f"for {mode.name}: {x}")
@@ -104,17 +103,17 @@ class TestCalculator(CustomTestCase):
         clc = self.calculator()
         for i in range(10):
             tst = 1000 * i
-            clc.enter(tst)
-            clc.setShiftMode(ShiftMode.store)
             nmb = NumberKey.spawn(f"testNumber{i}", caption = str(i))
-            nmb.execute(clc)
+            clc.enter(tst)
+            clc.execute(CF_storeValue)
+            clc.execute(nmb)
         
             self.assertEqual(clc.memory[i], tst)
             clc.enter(12345)
             self.assertNotEqual(clc.x, tst)
             
-            clc.setShiftMode(ShiftMode.recall)
-            nmb.execute(clc)
+            clc.execute(CF_recallValue)
+            clc.execute(nmb)
             self.assertEqual(clc.x, tst)
             
         
@@ -122,40 +121,43 @@ class TestCalculator(CustomTestCase):
         clc = self.calculator()
         for i in range(10):
             tst = 1000. * i
+            nmb = NumberKey.spawn(f"testNumber{i}", caption = str(i))
             clc.enter(tst)
-            clc.setShiftMode(ShiftMode.store)
-            clc.addToInput('.')
-            clc.addToInput(str(i))
+            clc.execute(CF_storeValue)
+            clc.execute(CF_decimalPoint)
+            clc.execute(nmb)
         
             self.assertEqual(clc.memory[10+i], tst)
             if i > 0:
                 self.assertNotEqual(clc.memory[i], tst)
+
             clc.enter(12345)
             self.assertNotEqual(clc.x, tst)
             
-            clc.setShiftMode(ShiftMode.recall)
-            clc.addToInput('.')
-            clc.addToInput(str(i))
+            clc.execute(CF_recallValue)
+            clc.execute(CF_decimalPoint)
+            clc.execute(nmb)
+        
             self.assertEqual(clc.x, tst)
             
         
     def test_memoryOperations(self):
         clc = self.calculator()
         clc.enter(1)
-        clc.setShiftMode(ShiftMode.store)
-        clc.addToInput("9")
+        clc.execute(CF_storeValue)
+        clc.execute(CF_number_9)
         self.assertEqual(clc.memory[9], 1.0)
         
         clc.enter(4)
-        clc.setShiftMode(ShiftMode.store)
-        clc.addToInput("+")
-        clc.addToInput("9")
+        clc.execute(CF_storeValue)
+        clc.execute(CF_operatorPlus)
+        clc.execute(CF_number_9)
         self.assertEqual(clc.memory[9], 5.0)
         
         clc.enter(2)
-        clc.setShiftMode(ShiftMode.store)
-        clc.addToInput("÷")
-        clc.addToInput("9")
+        clc.execute(CF_storeValue)
+        clc.execute(CF_operatorDiv)
+        clc.execute(CF_number_9)
         self.assertEqual(clc.memory[9], 2.5)
         
         

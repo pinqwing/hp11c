@@ -1,15 +1,12 @@
-import string
 from engine.stack import Stack, Memory, MemoryError
-from engine.calculatorFunction.arithmeticFunction import *
-from engine.calculatorFunction.stackFunction import *
-from enum import Enum
 
-from engine.calculatorFunction import CF_switchOn
-from engine.buttonFunction import ButtonFunctions
 from engine import AngularMode
-from engine.numberFormat import NumberFormat, DisplayMode
-from engine.states import NormalInput, EnterExponent, Ready
+from engine.buttonFunction import ButtonFunctions
 from engine.calculatorFunction.statisticalFunctions import StatisticalError
+from engine.const import ShiftMode, DisplayLabel
+from engine.calculatorFunction import CF_switchOn, ShiftKey
+from engine.numberFormat import DisplayMode
+from engine.states import Ready
 
 
 
@@ -41,17 +38,18 @@ class HP11C(Stack):
         super().__init__()
         self.angularMode    = AngularMode.radians
         self.buttons        = ButtonFunctions()
-        self.display        = "None"
         self.displayFormat  = DisplayFormat(mode = DisplayMode.fixed)
         self.memory         = Memory(20)
         self.shiftMode      = ShiftMode.plain
         self.state          = Ready(self)
-        self.buttons.help()
+        self._display       = "-----"
         
+    
 
     def execute(self, function):
+        if not issubclass(function, ShiftKey):
+            self.setShiftMode(ShiftMode.plain) # shift lasts but a single key
         self.state.handleFunction(function)
-        self.setShiftMode(function.retVal())
         
 
     def __getX(self, input = False):
@@ -61,11 +59,6 @@ class HP11C(Stack):
         else:
             result = super().getX()
         return result
-    
-    
-    def setX(self, value):
-        super().setX(value)
-        self.display = self.state.toString()
     
     
     def setAngularMode(self, mode: AngularMode):
@@ -80,11 +73,8 @@ class HP11C(Stack):
     def setShiftMode(self, mode: ShiftMode):
         if mode != ShiftMode.none:
             self.shiftMode = mode if mode != self.shiftMode else ShiftMode.plain # toggle
-            
-        if self.shiftMode in (ShiftMode.store, ShiftMode.recall):
-            self.memory.setIntention(self.shiftMode) 
 
-    
+            
     def setMemoryOperator(self, operator: str):
         self.memory.operator = operator
 
@@ -102,26 +92,27 @@ class HP11C(Stack):
         return self.angularMode.fromRadians(value)
             
             
-    def addToInput(self, s):
-        match self.shiftMode:
-            
-            case ShiftMode.store:
-                if self.memory.handleInput(s):
-                    self.memory.store(self.x)
-                    self.setShiftMode(ShiftMode.plain)
-                    
-            case ShiftMode.recall:
-                if self.memory.handleInput(s):
-                    self.enter(self.memory.recall())
-                    self.setShiftMode(ShiftMode.plain)
-                    
-            case _:
-                self.state.addCharacter(s)
-                self.setX(self.userInput.value())
+    # def __addToInput(self, s):
+    #     match self.shiftMode:
+    #
+    #         # case ShiftMode.store:
+    #         #     if self.memory.handleInput(s):
+    #         #         self.memory.store(self.x)
+    #         #         self.setShiftMode(ShiftMode.plain)
+    #         #
+    #         # case ShiftMode.recall:
+    #         #     if self.memory.handleInput(s):
+    #         #         self.enter(self.memory.recall())
+    #         #         self.setShiftMode(ShiftMode.plain)
+    #
+    #         case _:
+    #             self.state.addCharacter(s)
+    #             self.setX(self.userInput.value())
      
      
-    def store(self, index):
-        self.memory[index] = self.x
+    def store(self, index, value = None, operator = '='):
+        if value is None: value = self.x
+        self.memory.store(index, value, operator)
         
         
     def recall(self, index):
@@ -137,9 +128,28 @@ class HP11C(Stack):
             self.memory[i] = 0.0
         self.clearStack()
         
-         
-    def currentDisplay(self):   
-        return self.display
+    
+    def primaryDisplay(self):     
+        s = self.state.toString()
+        if s is not None:
+            self._display = s
+        return self._display
+    
+    
+    def currentDisplay(self):
+        items = {
+                DisplayLabel.displ: self.primaryDisplay(),
+                DisplayLabel.user : "",
+                DisplayLabel.f:     "f" if self.shiftMode == ShiftMode.fMode else "",
+                DisplayLabel.g:     "g" if self.shiftMode == ShiftMode.gMode else "",
+                DisplayLabel.begin: self.shiftMode.value,
+                DisplayLabel.angle: self.angularMode.getCaption(),
+                DisplayLabel.cmpd:  str(self.state),
+                DisplayLabel.prog:  ""
+                }
+            
+        return items
+    
 
         
     def _processButton(self, button):
@@ -158,8 +168,8 @@ class HP11C(Stack):
                     raise ErrorCondition(2, e.args[1])
                 except MemoryError as e:
                     raise ErrorCondition(3, e.args[0])
-                
-        return self.currentDisplay()
+        # print(self.primaryDisplay(), self.state)
+        
 
 
     def inputByTag(self, tag):
@@ -183,7 +193,8 @@ if __name__ == '__main__':
 
     try:
         try:
-            math.sqrt(-1)
+            pass
+            # math.sqrt(-1)
             
         except ValueError as e:
             raise ErrorCondition(0, e.args[0])

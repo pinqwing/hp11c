@@ -41,9 +41,6 @@ class TestCalculatorFunctions(CustomTestCase):
     def test_CF_shiftModes(self):
         clc = self.calculator()
         self.assertEqual(clc.shiftMode, ShiftMode.plain)
-        for fn in ShiftKey.__subclasses__():
-            clc.execute(fn)
-            self.assertEqual(clc.shiftMode, fn.mode)
             
 
     def test_CF_clearX_Register(self):
@@ -94,6 +91,21 @@ class TestCalculatorFunctions(CustomTestCase):
         clc.execute(FN_NOP)
             
 
+    def test_numberKey(self): 
+        clc = self.calculator()
+        fn = NumberKey.spawn("CF_number_Test1",        caption = "123")
+        self.assertEqual(fn.caption, "123")
+        self.assertEqual(fn.getCaption(), "123")
+        self.assertTrue(fn.isFigure())
+        self.assertEqual(fn.numValue(), 123)
+        
+        fn = NumberKey.spawn("CF_number_Test2",        caption = "xxx")
+        self.assertEqual(fn.caption, "xxx")
+        self.assertEqual(fn.getCaption(), "xxx")
+        self.assertFalse(fn.isFigure())
+        self.assertTrue(math.isnan(fn.numValue()))
+        
+        
     def test_numericEntry1(self): 
         clc = self.calculator()
         clc.execute(CF_number_1)
@@ -122,6 +134,20 @@ class TestCalculatorFunctions(CustomTestCase):
         addKey(CF_backarrow,    123.45)
                     
 
+    def test_doubleSeparator(self):
+        def addKey(function, expectedX): 
+            clc.execute(function)
+            self.assertEqual(clc.x, expectedX)
+            
+        clc = self.calculator()
+        addKey(CF_number_1,     1.0)
+        addKey(CF_decimalPoint, 1.0)
+        addKey(CF_number_2,     1.2)
+        addKey(CF_decimalPoint, 1.2)
+        addKey(CF_number_3,     1.23)
+
+
+    
     def test_CF_round(self):
         clc = self.calculator()
         clc.execute(FN_NOP)

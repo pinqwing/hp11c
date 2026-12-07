@@ -7,18 +7,7 @@ from PyQt5.QtWebEngineWidgets import QWebEngineView, QWebEnginePage
 
 import hp11cDebug
 from engine.calculator import HP11C, AngularMode, ErrorCondition
-
-
-class DisplayLabel(Enum):
-    displ = "mantissa"
-    user  = "lblUser"
-    f     = "lblFmod"
-    g     = "lblGmod"
-    begin = "lblBgin"
-    angle = "lblGrad"
-    # cmpd = "lblCmpd"
-    prog  = "lblPrgm"
-    
+from engine.const import DisplayLabel
 
 
 class HtmlBridge(QObject):
@@ -34,31 +23,27 @@ class HtmlBridge(QObject):
     @pyqtSlot(str)  
     def buttonClicked(self, tag):
         # print(f"Klik ontvangen voor: {tag}")
-        self.displayText(self.onClick(tag))
+        self.onClick(tag)
 
     
     @pyqtSlot(str)  
     def keyPressed(self, event):
         event = json.loads(event)
         # print(f"ontvangen voor: {event}")
-        text = self.onKeyPress(event)
-        if text is not None:
-            self.displayText(text)
+        self.onKeyPress(event)
 
     
-    def showHideLabel(self, label: DisplayLabel, visible: bool):
-        self.showLabel.emit(label.value, "hidden" if not visible else "visible")
+    # def showHideLabel(self, label: DisplayLabel, visible: bool):
+    #     self.showLabel.emit(label.value, "hidden" if not visible else "visible")
         
         
     def displayText(self, text, label = DisplayLabel.displ):
         self.textChanged.emit(label.value, text)
-
+        
 
         
     
 class HP11cUI(QWebEngineView):
-    textChanged = pyqtSignal(str, str)
-    showLabel   = pyqtSignal(str, str)
 
     contentFile = Path(__file__).parent.parent / "html/gui.html"
     
@@ -88,8 +73,15 @@ class HP11cUI(QWebEngineView):
 
         self.bridge.onClick     = self.keyClicked
         self.bridge.onKeyPress  = self.keyPressed
-        self.show()
         
+        self.show()
+        self.calculator.buttons.help()
+        
+        
+    def closeEvent(self, evt):
+        self.debugger.close()
+        super().closeEvent(evt)
+
 
     def load(self, url):
         super().load(url)
@@ -106,7 +98,7 @@ class HP11cUI(QWebEngineView):
             QApplication.instance().quit()
         
         self.debugger.sync()
-        return self.calculator.currentDisplay()
+        self.sync()
         
         
     def keyClicked(self, tag):
@@ -123,20 +115,18 @@ class HP11cUI(QWebEngineView):
             return self._processCommand(self.calculator.inputByKey, **keyboardEvent)
 
         
-    def setAngularMode(self, mode: AngularMode):
-        self.bridge.displayText(mode.getCaption(), DisplayLabel.angle)
-        self.bridge.showHideLabel(DisplayLabel.angle, visible = True)
-        
-        
     def toggleDebugger(self):
         if self.debugger.isVisible():
             self.debugger.close()
         else:
-            self.debugger.open(self.pos().x() + self.width(), self.pos().y())
+            self.debugger.open(self.pos().x(), self.geometry().bottom()) # self.pos().y() + self.height())
+        self.activateWindow()
         
                 
     def sync(self):
-        self.setAngularMode(self.calculator.angularMode)
+        for lbl, txt in self.calculator.currentDisplay().items():
+            self.bridge.displayText(txt, lbl)
+        
 
 
 

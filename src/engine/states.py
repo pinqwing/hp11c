@@ -1,17 +1,25 @@
 from engine.numberFormat import NumberFormat, EnterExponentFormat
-from engine.calculatorFunction import CF_enterExponent
-from engine.calculatorFunction.arithmeticFunction import CF_changeSign
+from engine.calculatorFunction import CF_enterExponent, CF_decimalPoint,\
+    CF_storeValue, CF_recallValue, CalculatorFunction, arithmeticFunction
+from engine.calculatorFunction.arithmeticFunction import CF_changeSign,\
+    CF_operatorPlus, CF_operatorMin, CF_operatorMul, CF_operatorDiv
+from engine import calculatorFunction
 
 DISPLAY_SIZE = 11
 
 class CalculatorState: 
-    
+    label = None
+        
     def __init__(self, calculator):
         self.calculator = calculator
         self.formatter  = NumberFormat(size = DISPLAY_SIZE)
         self.calculator.setState(self)
         
 
+    def __str__(self):
+        return self.label
+    
+    
     def handleFunction(self, function):
         if function is not None:
             function.execute(self.calculator)
@@ -31,7 +39,7 @@ class CalculatorState:
     
  
 class Ready(CalculatorState):
-    enabled = False
+    label = "ready"    
     
     def __init__(self, calculator):
         super().__init__(calculator)
@@ -46,7 +54,15 @@ class Ready(CalculatorState):
 
 
     def handleFunction(self, function):
-        if function == CF_enterExponent:
+        if function is None: return 
+        
+        if function == CF_storeValue:
+            self.changeState(StoreMemory)
+
+        elif function == CF_recallValue:
+            self.changeState(RecallMemory)
+
+        elif function == CF_enterExponent:
             self.calculator.enter(1)
             self.changeState(EnterExponent)
             
@@ -61,14 +77,17 @@ class Ready(CalculatorState):
         
         
 class NormalInput(CalculatorState):
-    enabled = True
+    label = "123"
     
     def __init__(self, calculator):
         super().__init__(calculator)
-        # self.formatter = formatter
         self.mantisse  = ""
         
         
+    def toString(self):
+        return self.mantisse        
+
+    
     def value(self):
         try:        
             return eval(self.mantisse) 
@@ -76,40 +95,52 @@ class NormalInput(CalculatorState):
             return 1
         
         
-    def addToInput(self, s):
-        if s == chr(8):
-            self.mantisse = self.mantisse[:-1]
+    def negate(self):
+        if self.mantisse[0] == '-':
+            self.mantisse = self.mantisse[1:]
         else:
-            self.mantisse += str(s)
+            self.mantisse = '-' + self.mantisse
+        self.calculator.setX(self.value())
+        
+        
+    def addToInput(self, s):
+        mnt = self.mantisse
+        if s == chr(8):     mnt = mnt[:-1]
+        else:               mnt += str(s)
+        try:
+            eval(mnt)
+            self.mantisse = mnt
+        except: pass
         self.calculator.setX(self.value())
         
 
     def handleFunction(self, function):
-        if function == CF_enterExponent:
-            self.changeState(EnterExponent)
-            
-        elif function.numeric:
+        if function.numeric:
             function.execute(self)
             self.calculator.setX(self.value())
-            
-        elif function == CF_changeSign:
-            if self.mantisse[0] == '-':
-                self.mantisse = self.mantisse[1:]
-            else:
-                self.mantisse = '-' + self.mantisse
-            self.calculator.setX(self.value())
-                
+        
         else:
-            self.changeState(Ready, function)
-            
-            
+            match function:
+                case arithmeticFunction.CF_changeSign:
+                    self.negate()
+                        
+                case calculatorFunction.CF_enterExponent:
+                    self.changeState(EnterExponent)
+                    
+                case calculatorFunction.CF_storeValue:
+                    self.changeState(StoreMemory)
         
+                case calculatorFunction.CF_recallValue:
+                    self.changeState(RecallMemory)
         
-    
-        
+                case _:
+                    self.changeState(Ready, function)
+
+
 
 
 class EnterExponent(CalculatorState):
+    label = "10^x"
     
     def __init__(self, calculator):
         super().__init__(calculator)
@@ -144,7 +175,69 @@ class EnterExponent(CalculatorState):
         else:
             self.changeState(Ready, function)
             
+           
+           
             
+class _MemoryState(NormalInput):        
+    label = "memo"
+    
+    def __init__(self, calculator):
+        super().__init__(calculator)
+        self.register = 0
+
+    def run(self): ...
+
+
+    def toString(self):
+        return
+    
+    
+    def handleFunction(self, function):
+        if function is None:
+            return
         
+        if function.numeric:
+            if function == CF_decimalPoint:
+                self.register = 10
+                return 
+            
+            if function.isFigure():
+                self.register += function.numValue()
+                self.run()
+                
+            function = None
+                
+        self.changeState(Ready, function)
 
 
+
+
+class StoreMemory(_MemoryState):
+    label = "store"
+
+    def __init__(self, calculator):
+        super().__init__(calculator)
+        self.operator = '='
+
+        
+    def run(self):
+        self.calculator.store(self.register, operator = self.operator)
+
+
+    def handleFunction(self, function):
+        if function in (CF_operatorPlus,
+                        CF_operatorMin,
+                        CF_operatorMul,
+                        CF_operatorDiv):
+            self.operator = function.getCaption()
+            self.label = f"sto{self.operator}"
+
+        else:
+            super().handleFunction(function)
+
+
+class RecallMemory(_MemoryState):        
+    label = "recall"
+    
+    def run(self):
+        self.calculator.recall(self.register)

@@ -79,7 +79,7 @@ class MemoryError(KeyError): pass
 class Memory():
     def __init__(self, size = 100):
         self.__items__ = {i: 0.000 for i in range(size)}
-        self.setIntention(ShiftMode.none)
+        # self.setIntention(ShiftMode.none)
         
 
     def __setitem__(self, key, value):
@@ -101,42 +101,20 @@ class Memory():
             self.__items__[k] = 0.000
     
     
-    def setIntention(self, mode: ShiftMode):
-        self.operation = mode
-        self.operator  = '='
-        self.index     = 0
-
-    
-    def handleInput(self, s: str):
-        if s in string.digits:
-            self.index += int(s)
-            return True
-        
-        if s == '.':
-            self.index = 10
-            return False
-            
-        if s in "÷*-+":
-            self.operator = s
-            self.index    = 0
-            return False
-        
-            
     def recall(self):
         index = self.index
         self.setIntention(ShiftMode.none)
         return self[index]
             
     
-    def store(self, x):
-        index = self.index
-        match self.operator:
-            case '=':   self[index]  = x
-            case '+':   self[index] += x
-            case '-':   self[index] -= x
-            case '*':   self[index] *= x
-            case '÷':   self[index] /= x
-        self.setIntention(ShiftMode.none)
+    def store(self, index, x, operator = '='):
+        t = self[index]
+        match operator:
+            case '=':       self[index]  = x
+            case '+':       self[index] += x
+            case '-':       self[index] -= x
+            case '*'|'×':   self[index] *= x
+            case '÷'|'/':   self[index] /= x
             
-    
+        # print(f"reg[{index}] {t} --> {self[index]}")
     

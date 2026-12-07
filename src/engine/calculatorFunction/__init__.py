@@ -1,4 +1,5 @@
 import inspect
+import math
 import re
 from engine.const import AngularMode, ShiftMode
 
@@ -49,17 +50,12 @@ class CalculatorFunction(metaclass = fancytype):
         caption = cls.bareCaption()
         return str(re.sub(r"\^(.+)", r"<sup>\1</sup>", str(caption)))
 
-
-    @classmethod
-    def retVal(cls):
-        return cls.returnMode
-
         
     @classmethod
     def execute(cls, this):
         cls.__exec__(this)
-        return cls.retVal()
-    
+        # print(cls)
+        
     
     @classmethod
     def __exec__(cls, this): ...
@@ -102,6 +98,16 @@ class NumberKey(CalculatorFunction):
     numeric = True
     
     @classmethod
+    def numValue(cls):
+        try:                return int(cls.caption) 
+        except ValueError:  return math.nan
+        
+    @classmethod
+    def isFigure(cls):
+        return not math.isnan(cls.numValue())
+            
+            
+    @classmethod
     def __exec__(cls, this):
         value = cls.value if hasattr(cls, "value") else cls.caption 
         this.addToInput(value)
@@ -131,16 +137,15 @@ CF_userKeyE = UserKey.spawn("CF_userKeyE", caption = "E")
 
 class ShiftKey(CalculatorFunction): 
     @classmethod
-    def retVal(cls):
-        return cls.mode
+    def __exec__(cls, this):
+        if cls.mode != ShiftMode.none:
+            this.setShiftMode(cls.mode)
     
         
 CF_shiftF               = ShiftKey.spawn("CF_shiftF",           caption = "f",      mode = ShiftMode.fMode)
 CF_shiftG               = ShiftKey.spawn("CF_shiftG",           caption = "g",      mode = ShiftMode.gMode)
 CF_hyperbolic           = ShiftKey.spawn("CF_hyperbolic",       caption = "HYP",    mode = ShiftMode.hyperbole)
 CF_hyperbolicInv        = ShiftKey.spawn("CF_hyperbolicInv",    caption = "HYP^-1", mode = ShiftMode.hyper_inv)
-CF_storeValue           = ShiftKey.spawn("CF_storeValue",       caption = "STO",    mode = ShiftMode.store)
-CF_recallValue          = ShiftKey.spawn("CF_recallValue",      caption = "RCL",    mode = ShiftMode.recall)
 
 
 
@@ -159,6 +164,8 @@ _clearStat  = lambda this: this.clearSigma()
 
 CF_switchOn             = CalculatorFunction.spawn("CF_switchOn",           caption = "ON")
 CF_enterExponent        = CalculatorFunction.spawn("CF_enterExponent",      caption = "EEX")
+CF_storeValue           = CalculatorFunction.spawn("CF_storeValue",         caption = "STO")
+CF_recallValue          = CalculatorFunction.spawn("CF_recallValue",        caption = "RCL")
 CF_lastX                = CalculatorFunction.spawn("CF_lastX",              caption = "LSTx", __exec__ = _lastX)
 CF_clearX_Register      = CalculatorFunction.spawn("CF_clearX_Register",    caption = "CLx",  __exec__ = _clearX)
 CF_clearRegisters       = CalculatorFunction.spawn("CF_clearRegisters",     caption = "REG",  __exec__ = _clearReg)

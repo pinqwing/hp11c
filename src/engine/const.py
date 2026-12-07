@@ -28,14 +28,14 @@ class AngularMode(Enum):
     
 class ShiftMode(Enum):
     none        = -1
-    plain       = 0
-    fMode       = 1     
-    gMode       = 2
-    hyperbole   = 4     # HYP   [function]
-    hyper_inv   = 5     # HYP-1 [function]
-    decimals    = 6     # FIX/SCI.ENG [#]
-    store       = 10
-    recall      = 20
+    plain       = ""
+    fMode       = "f"     
+    gMode       = "g"
+    hyperbole   = "hyp"     # HYP   [function]
+    hyper_inv   = "hyp-1"     # HYP-1 [function]
+    decimals    = "dec"     # FIX/SCI.ENG [#]
+    # store       = "sto"
+    # recall      = "rcl"
     
     
     def index(self):
@@ -45,3 +45,15 @@ class ShiftMode(Enum):
             case ShiftMode.gMode: return 2    
         return -99999
 
+
+class DisplayLabel(Enum):
+    # labels & info-tems used in the html display
+    all   = "*"
+    displ = "lblMantissa"
+    user  = "lblUser"
+    f     = "lblFmod"
+    g     = "lblGmod"
+    begin = "lblBgin"
+    angle = "lblGrad"
+    cmpd  = "lblCmpd"
+    prog  = "lblPrgm"

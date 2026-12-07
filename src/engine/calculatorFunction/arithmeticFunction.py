@@ -69,6 +69,10 @@ CF_operatorPower         = BinaryFunction.spawn('CF_operatorPower', caption = 'y
 CF_percentage            = BinaryFunction.spawn('CF_percentage',    caption = '%',      fn = lambda y, x: x * y / 100.)
 CF_deltaPercent          = BinaryFunction.spawn('CF_deltaPercent',  caption = 'Δ%',     fn = lambda y, x: 100 * (x - y) / y)
 
+fpermutations            = lambda y, x: ffactorial(y)/ffactorial(y-x)
+fcombinations            = lambda y, x: fpermutations(y, x)/ffactorial(x)
+CF_combinations          = BinaryFunction.spawn('CF_combinations',  caption = 'Cx,y',   fn = fcombinations)
+CF_permutations          = BinaryFunction.spawn('CF_permutations',  caption = 'Px,y',   fn = fpermutations)
 
 class MemoryOperator(CalculatorFunction):
     
@@ -84,4 +88,7 @@ CF_memOpMul             = BinaryFunction.spawn('CF_memOpMul',   operator = '×')
 CF_memOpDiv             = BinaryFunction.spawn('CF_memOpDiv',   operator = '÷')
 
 CalculatorFunction.registerSubclasses()
+
+
+
 
