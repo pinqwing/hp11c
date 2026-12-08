@@ -11,6 +11,7 @@ Features:
 * visually identical to th original
 * all modes and functions work the same as on the original
 * fully extensible (it is python, after all...)
+* debug window showing stack & registers (press '?' or click logo)
 
 not (yet?) implemented:
 * programming
