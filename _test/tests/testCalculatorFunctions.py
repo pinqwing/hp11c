@@ -8,7 +8,7 @@ from _testCase import CustomTestCase
 from engine.calculatorFunction.arithmeticFunction import CF_operatorDiv
 from engine.states import NormalInput, Ready
 
-FN_NOP = CalculatorFunction.spawn("NOP", exec = lambda this: None)  # @UndefinedVariable
+FN_NOP = CalculatorFunction.spawn("NOP", __exec__ = lambda this: None)  # @UndefinedVariable
 
 
 class TestCalculatorFunctions(CustomTestCase):
@@ -20,7 +20,7 @@ class TestCalculatorFunctions(CustomTestCase):
 
     def setUp(self):
         super().setUp()        
-        FN_NOP.exec = lambda this: self.skipTest("not implemented")
+        FN_NOP.__exec__ = lambda this: self.skipTest("not implemented")
         
         
     def calculator(self, x=0, y=0, z=0, t=0):

@@ -87,6 +87,9 @@ CF_memOpMin             = BinaryFunction.spawn('CF_memOpMin',   operator = '-')
 CF_memOpMul             = BinaryFunction.spawn('CF_memOpMul',   operator = '×')
 CF_memOpDiv             = BinaryFunction.spawn('CF_memOpDiv',   operator = '÷')
 
+
+
+
 CalculatorFunction.registerSubclasses()
 
 

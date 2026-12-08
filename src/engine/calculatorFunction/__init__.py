@@ -4,6 +4,7 @@ import re
 from engine.const import AngularMode, ShiftMode
 
 
+
 class fancytype(type):
     
     def __str__(cls):  # @NoSelf
@@ -21,7 +22,8 @@ class fancytype(type):
     def spawn(cls, name, **kwargs):  # @NoSelf
         # quickly create simple subclass
         kwargs.update(dict(className = name))
-        return type(f"{cls} -> {name}", (cls,), kwargs)
+        return type(f"{name}", (cls,), kwargs)
+        return type(f"{cls} -> {name}", (cls,), kwargs) # alternative name
 
 
 
@@ -56,9 +58,22 @@ class CalculatorFunction(metaclass = fancytype):
         cls.__exec__(this)
         # print(cls)
         
-    
+        
     @classmethod
-    def __exec__(cls, this): ...
+    def subclassesWithoutExec(cls):
+        
+        def definingClass(meth):
+            for cls in inspect.getmro(meth.__self__):
+                if meth.__name__ in cls.__dict__: 
+                    return cls
+                
+        for sub in cls.all():
+            if "CF_" in sub.__name__:
+                try:        x = getattr(sub, "__exec__")
+                except:     yield (sub)
+    
+    # @classmethod
+    # def __exec__(cls, this): ... s. subclassesWithoutExec()
 
 
     @classmethod
@@ -78,21 +93,7 @@ class CalculatorFunction(metaclass = fancytype):
             print(f"class '{cls}' doesn't have its caption defined ")
 
 
-class XF_NOP(CalculatorFunction): # No Operation: null pattern
-    caption = ""
-    @classmethod
-    def __exec__(cls, this): pass
-    
-    
 # ---------------------------------------------------------------------------------------------------------------------
-
-class CF_enter(CalculatorFunction):
-    caption = "ENTER"
-
-    @classmethod
-    def __exec__(cls, this):
-        this.enter()
-        
 
 class NumberKey(CalculatorFunction): 
     numeric = True
@@ -156,29 +157,58 @@ class SetAngularMode(CalculatorFunction):
 CF_angleModeDegrees     = SetAngularMode.spawn("CF_angleModeDegrees", caption = "DEG", mode = AngularMode.degrees)
 CF_angleModeRadians     = SetAngularMode.spawn("CF_angleModeRadians", caption = "RAD", mode = AngularMode.radians)
 CF_angleModeGrades      = SetAngularMode.spawn("CF_angleModeGrades",  caption = "GRD", mode = AngularMode.grades)
+
+
+
+class _HBC_(CalculatorFunction):
+    lastX              = lambda this: this.lastX()
+    clearX             = lambda this: this.setX(0)
+    clearReg           = lambda this: this.clearReg()
+    clearStat          = lambda this: this.clearSigma()
+    enter              = lambda this: this.enter()
+    Pass               = lambda this: None
     
-_lastX      = lambda this: this.lastX()
-_clearX     = lambda this: this.setX(0)
-_clearReg   = lambda this: this.clearReg()
-_clearStat  = lambda this: this.clearSigma()
+    
+class HandledByCalculator(_HBC_):
+    implementation      = _HBC_.Pass
+    
+    @classmethod
+    def __exec__(cls, this): 
+        cls.implementation(this)
+    
 
-CF_switchOn             = CalculatorFunction.spawn("CF_switchOn",           caption = "ON")
-CF_enterExponent        = CalculatorFunction.spawn("CF_enterExponent",      caption = "EEX")
-CF_storeValue           = CalculatorFunction.spawn("CF_storeValue",         caption = "STO")
-CF_recallValue          = CalculatorFunction.spawn("CF_recallValue",        caption = "RCL")
-CF_lastX                = CalculatorFunction.spawn("CF_lastX",              caption = "LSTx", __exec__ = _lastX)
-CF_clearX_Register      = CalculatorFunction.spawn("CF_clearX_Register",    caption = "CLx",  __exec__ = _clearX)
-CF_clearRegisters       = CalculatorFunction.spawn("CF_clearRegisters",     caption = "REG",  __exec__ = _clearReg)
-CF_clearStatistics      = CalculatorFunction.spawn("CF_clearStatistics",    caption = "Σ",    __exec__ = _clearStat)
-CF_notationModeEng      = CalculatorFunction.spawn("CF_notationModeEng",    caption = "ENG")
-CF_notationModeFix      = CalculatorFunction.spawn("CF_notationModeFix",    caption = "FIX")
-CF_notationModeSci      = CalculatorFunction.spawn("CF_notationModeSci",    caption = "SCI")
-CF_showMantissa         = CalculatorFunction.spawn("CF_showMantissa",       caption = "PREFIX")
-CF_round                = CalculatorFunction.spawn("CF_round",              caption = "RND")
-
+CF_NOP                  = HandledByCalculator.spawn("CF_NOP",                caption = "")
+CF_switchOn             = HandledByCalculator.spawn("CF_switchOn",           caption = "ON")
+CF_enterExponent        = HandledByCalculator.spawn("CF_enterExponent",      caption = "EEX")
+CF_storeValue           = HandledByCalculator.spawn("CF_storeValue",         caption = "STO")
+CF_recallValue          = HandledByCalculator.spawn("CF_recallValue",        caption = "RCL")
+CF_enter                = HandledByCalculator.spawn("CF_enter",              caption = "ENTER", implementation = _HBC_.enter)
+CF_lastX                = HandledByCalculator.spawn("CF_lastX",              caption = "LSTx",  implementation = _HBC_.lastX)
+CF_clearX_Register      = HandledByCalculator.spawn("CF_clearX_Register",    caption = "CLx",   implementation = _HBC_.clearX)
+CF_clearRegisters       = HandledByCalculator.spawn("CF_clearRegisters",     caption = "REG",   implementation = _HBC_.clearReg)
+CF_clearStatistics      = HandledByCalculator.spawn("CF_clearStatistics",    caption = "Σ",     implementation = _HBC_.clearStat)
+CF_notationModeEng      = HandledByCalculator.spawn("CF_notationModeEng",    caption = "ENG")
+CF_notationModeFix      = HandledByCalculator.spawn("CF_notationModeFix",    caption = "FIX")
+CF_notationModeSci      = HandledByCalculator.spawn("CF_notationModeSci",    caption = "SCI")
+CF_showMantissa         = HandledByCalculator.spawn("CF_showMantissa",       caption = "PREFIX")
+CF_round                = HandledByCalculator.spawn("CF_round",              caption = "RND")
 
 
 
         
 CalculatorFunction.registerSubclasses()
 
+if __name__ == '__main__':
+    from engine import *
+    from _collections import defaultdict
+    
+    FunctionsToDo = CalculatorFunction.subclassesWithoutExec() 
+    
+    modules = defaultdict(list)
+    for cls in FunctionsToDo:
+        modules[inspect.getmodule(cls).__name__].append(cls)        
+                
+    for mod, subs in modules.items():
+        print(f"\n* in {mod}: -----")
+        for sub in sorted(subs, key = lambda sub: str(sub)): 
+            print(f"    - {sub}")

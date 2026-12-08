@@ -24,7 +24,7 @@ class Stack(deque):
         self._lastX = super().pop()
         self.insert(0, self.x if newX is None else Number(newX))
 
-    
+
     def lastX(self):
         super().pop()
         self.insert(0, self._lastX)

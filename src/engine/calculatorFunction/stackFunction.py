@@ -27,3 +27,4 @@ class CF_swap_x_y(StackFunction):
 
         
         
+CalculatorFunction.registerSubclasses()

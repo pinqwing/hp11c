@@ -81,6 +81,10 @@ class CF_convertToCartesian(CalculatorFunction):
         
         
     
+    
+CalculatorFunction.registerSubclasses()
+
+    
 if __name__ == '__main__':
     import inspect, sys
     

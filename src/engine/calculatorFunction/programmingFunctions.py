@@ -114,3 +114,6 @@ class CF_swap_x_I(CalculatorFunction):
 
 
 CF_memoryStatus         = CalculatorFunction.spawn("CF_memoryStatus",       caption = "MEM")
+
+
+CalculatorFunction.registerSubclasses()

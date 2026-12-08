@@ -26,7 +26,7 @@ class ButtonFunction:
     key     = None
           
     def __init__(self, fMode = None, plain = None, gMode = None, css = {}, 
-                 captions = True, default = XF_NOP, **specialFunctions):
+                 captions = True, default = CF_NOP, **specialFunctions):
         
         super().__init__()
         self.name       = type(self).__name__

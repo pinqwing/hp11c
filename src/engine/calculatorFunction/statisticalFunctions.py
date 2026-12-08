@@ -113,3 +113,6 @@ class CF_average(SoSFunction):
     @classmethod
     def getXY(cls, n, x, xx, y, yy, xy, *arg): 
         return x / n, y / n
+
+
+CalculatorFunction.registerSubclasses()

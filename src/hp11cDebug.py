@@ -36,7 +36,7 @@ class HP11cDebugView(QWebEngineView):
 
     def __sync(self):
         getter = lambda attr: (attr, getattr(self.calculator, attr, "???"))
-        n_v    = [getter(n) for n in "tzyx"]
+        n_v    = [getter(n) for n in "tzyx"] 
         getter = lambda i: (f"reg{i}", self.calculator.memory[i])
         n_v.extend([getter(i) for i in range(20)])
         rows   = [f"\n<tr><td><b>{name}</b></td><td>{value}</td></tr>" for name, value in n_v]
@@ -48,7 +48,7 @@ class HP11cDebugView(QWebEngineView):
         rows     = []
         register = "<td class='cellReg'>R<sub>{index}</sub>: <span class='value'>{value}</span></td>"
         stdFmt   = "<td class='cellStd'>{caption}:           <span class='value'>{value}</span></td>"
-        stdReg   = list("tzyx")
+        stdReg   = list("tzyx") + ["_lastX"]
         getter   = lambda attr: getattr(self.calculator, attr, "")
         for i in range(10):
             j    = i + 10
