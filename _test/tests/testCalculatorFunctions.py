@@ -20,14 +20,16 @@ class TestCalculatorFunctions(CustomTestCase):
 
     def setUp(self):
         super().setUp()        
+        self._calculator = None
         FN_NOP.__exec__ = lambda this: self.skipTest("not implemented")
         
         
     def calculator(self, x=0, y=0, z=0, t=0):
-        calculator = HP11C()
+        if self._calculator is None:  
+            self._calculator = HP11C()  
         for x in (t, z, y, x):
-            calculator.enter(x)
-        return calculator
+            self._calculator.enter(x)
+        return self._calculator
 
 
     def test_CF_angleModes(self):
@@ -76,19 +78,26 @@ class TestCalculatorFunctions(CustomTestCase):
         self.assertEqual(clc.x, 123.)
             
 
-    def test_CF_notationEngineering(self):
+    def _testNotation(self, function, mode):
         clc = self.calculator()
-        clc.execute(FN_NOP)
+        self.assertNotEqual(clc.displayFormat.mode, mode)
+        clc.execute(function)
+        self.assertNotEqual(clc.displayFormat.mode, mode)
+        clc.execute(CF_number_0)
+        self.assertEqual(clc.displayFormat.mode, mode)
+            
+
+    def test_CF_notationEngineering(self):
+        self._testNotation(CF_notationModeEng, DisplayMode.engineering)
             
 
     def test_CF_notationFixedDecimal(self):
-        clc = self.calculator()
-        clc.execute(FN_NOP)
+        self.calculator().setDisplayMode(DisplayMode.scientific)
+        self._testNotation(CF_notationModeFix, DisplayMode.fixed)
             
 
     def test_CF_notationModeScientific(self):
-        clc = self.calculator()
-        clc.execute(FN_NOP)
+        self._testNotation(CF_notationModeSci, DisplayMode.scientific)
             
 
     def test_numberKey(self): 
@@ -149,18 +158,20 @@ class TestCalculatorFunctions(CustomTestCase):
 
     
     def test_CF_round(self):
-        clc = self.calculator()
-        clc.execute(FN_NOP)
+        clc = self.calculator(0.123456789)
+        clc.setDisplayMode(DisplayMode.fixed, 5)
+        clc.execute(CF_round)
+        self.assertAlmostEqual(clc.x, 0.12346, places=9)
             
 
     def test_CF_showMantissa(self):
         clc = self.calculator()
-        clc.execute(FN_NOP)
+        clc.execute(CF_showMantissa)
             
 
     def test_CF_switchOn(self):
         clc = self.calculator()
-        clc.execute(FN_NOP)
+        clc.execute(CF_switchOn)
             
 
             

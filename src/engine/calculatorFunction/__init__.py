@@ -2,6 +2,7 @@ import inspect
 import math
 import re
 from engine.const import AngularMode, ShiftMode
+from engine.numberFormat import DisplayMode
 
 
 
@@ -166,6 +167,7 @@ class _HBC_(CalculatorFunction):
     clearReg           = lambda this: this.clearReg()
     clearStat          = lambda this: this.clearSigma()
     enter              = lambda this: this.enter()
+    round              = lambda this: this.round()
     Pass               = lambda this: None
     
     
@@ -182,19 +184,26 @@ CF_switchOn             = HandledByCalculator.spawn("CF_switchOn",           cap
 CF_enterExponent        = HandledByCalculator.spawn("CF_enterExponent",      caption = "EEX")
 CF_storeValue           = HandledByCalculator.spawn("CF_storeValue",         caption = "STO")
 CF_recallValue          = HandledByCalculator.spawn("CF_recallValue",        caption = "RCL")
+CF_notationModeEng      = HandledByCalculator.spawn("CF_notationModeEng",    caption = "ENG")
+CF_notationModeFix      = HandledByCalculator.spawn("CF_notationModeFix",    caption = "FIX")
+CF_notationModeSci      = HandledByCalculator.spawn("CF_notationModeSci",    caption = "SCI")
+
 CF_enter                = HandledByCalculator.spawn("CF_enter",              caption = "ENTER", implementation = _HBC_.enter)
 CF_lastX                = HandledByCalculator.spawn("CF_lastX",              caption = "LSTx",  implementation = _HBC_.lastX)
 CF_clearX_Register      = HandledByCalculator.spawn("CF_clearX_Register",    caption = "CLx",   implementation = _HBC_.clearX)
 CF_clearRegisters       = HandledByCalculator.spawn("CF_clearRegisters",     caption = "REG",   implementation = _HBC_.clearReg)
 CF_clearStatistics      = HandledByCalculator.spawn("CF_clearStatistics",    caption = "Σ",     implementation = _HBC_.clearStat)
-CF_notationModeEng      = HandledByCalculator.spawn("CF_notationModeEng",    caption = "ENG")
-CF_notationModeFix      = HandledByCalculator.spawn("CF_notationModeFix",    caption = "FIX")
-CF_notationModeSci      = HandledByCalculator.spawn("CF_notationModeSci",    caption = "SCI")
-CF_showMantissa         = HandledByCalculator.spawn("CF_showMantissa",       caption = "PREFIX")
-CF_round                = HandledByCalculator.spawn("CF_round",              caption = "RND")
+CF_round                = HandledByCalculator.spawn("CF_round",              caption = "RND",   implementation = _HBC_.round)
 
 
 
+class CF_showMantissa(CalculatorFunction):
+    caption = "PREFIX"
+
+    @classmethod
+    def __exec__(cls, this):
+        this.prefixed = True
+         
         
 CalculatorFunction.registerSubclasses()
 

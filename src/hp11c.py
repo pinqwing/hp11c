@@ -19,10 +19,12 @@ class HtmlBridge(QObject):
         super().__init__(parent)
         self.onClick    = lambda tag: tag
         self.onKeyPress = lambda evt: evt.get("key", "")
+        self.prefixed   = False
+        
 
     @pyqtSlot(str)  
     def buttonClicked(self, tag):
-        # print(f"Klik ontvangen voor: {tag}")
+        print(f"Klik ontvangen voor: {tag}")
         self.onClick(tag)
 
     
@@ -31,6 +33,12 @@ class HtmlBridge(QObject):
         event = json.loads(event)
         # print(f"ontvangen voor: {event}")
         self.onKeyPress(event)
+
+    
+    @pyqtSlot()  
+    def resync(self):
+        print(f"ontvangen voor: MOUSE DOWN")
+        self.prefixed = True
 
     
     # def showHideLabel(self, label: DisplayLabel, visible: bool):
@@ -126,7 +134,12 @@ class HP11cUI(QWebEngineView):
     def sync(self):
         for lbl, txt in self.calculator.currentDisplay().items():
             self.bridge.displayText(txt, lbl)
-        
+            
+        if self.bridge.prefixed:
+            self.bridge.prefixed = False
+            QTimer(self).singleShot(2000, self.sync)
+            
+        print("SYNC")
 
 
 

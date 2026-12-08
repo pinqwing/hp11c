@@ -6,7 +6,8 @@ from engine.calculatorFunction.statisticalFunctions import StatisticalError
 from engine.const import ShiftMode, DisplayLabel
 from engine.calculatorFunction import CF_switchOn, ShiftKey
 from engine.numberFormat import DisplayMode
-from engine.states import Ready
+from engine.states import Ready, DISPLAY_SIZE
+import string
 
 
 
@@ -43,7 +44,7 @@ class HP11C(Stack):
         self.shiftMode      = ShiftMode.plain
         self.state          = Ready(self)
         self._display       = "-----"
-        
+        self.prefixed       = False        
     
 
     def execute(self, function):
@@ -65,9 +66,11 @@ class HP11C(Stack):
         self.angularMode = mode
     
     
-    def setDisplayMode(self, mode: DisplayMode):
+    def setDisplayMode(self, mode: DisplayMode, decimals = -1):
         self.displayFormat.mode  = mode
-        self.state.formatter.setFormat(self.displayFormat)
+        if decimals >= 0:
+            self.displayFormat.precision = decimals
+        # self.state.formatter.setFormat(self.displayFormat)
         
         
     def setShiftMode(self, mode: ShiftMode):
@@ -83,6 +86,10 @@ class HP11C(Stack):
         self.state = state
         state.formatter.setFormat(self.displayFormat)
 
+
+    def setPrefixed(self): # prefixed to show entire mantisse
+        self.prefixed = True
+        
         
     def toRadians(self, value):
         return self.angularMode.toRadians(value)
@@ -90,24 +97,6 @@ class HP11C(Stack):
             
     def fromRadians(self, value):
         return self.angularMode.fromRadians(value)
-            
-            
-    # def __addToInput(self, s):
-    #     match self.shiftMode:
-    #
-    #         # case ShiftMode.store:
-    #         #     if self.memory.handleInput(s):
-    #         #         self.memory.store(self.x)
-    #         #         self.setShiftMode(ShiftMode.plain)
-    #         #
-    #         # case ShiftMode.recall:
-    #         #     if self.memory.handleInput(s):
-    #         #         self.enter(self.memory.recall())
-    #         #         self.setShiftMode(ShiftMode.plain)
-    #
-    #         case _:
-    #             self.state.addCharacter(s)
-    #             self.setX(self.userInput.value())
      
      
     def store(self, index, value = None, operator = '='):
@@ -128,12 +117,20 @@ class HP11C(Stack):
             self.memory[i] = 0.0
         self.clearStack()
         
-    
-    def primaryDisplay(self):     
-        s = self.state.toString()
-        if s is not None:
-            self._display = s
-        return self._display
+
+    def round(self):
+        self.setX(round(self.x, self.displayFormat.precision))
+        
+            
+    def primaryDisplay(self):    
+        if self.prefixed: # show mantisse
+            self.prefixed = False
+            s = [c for c in str(self.x) if c in string.digits]
+            s+= ['0'] * max(0, DISPLAY_SIZE -1 - len(s))
+            return " " + "".join(s)
+        
+        else:             
+            return self.state.toString()
     
     
     def currentDisplay(self):

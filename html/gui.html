@@ -340,6 +340,18 @@ s
                 }
             );
             
+         document.getElementById("bsp").addEventListener('mousedown', 
+            function(event) 
+                {
+                if (backend) 
+                    {
+                    console.log(event);
+                    backend.resync();
+                    }
+                }
+            );         
+         
+            
     </script>
     
   </body>

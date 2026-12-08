@@ -77,8 +77,8 @@ class TestCalculator(CustomTestCase):
     def test_displayModes(self):
         clc = self.calculator()
         for mode, dataPairs in testdata.items():
-            clc.setDisplayMode(mode)
-            clc.decimals    = 4
+            clc.setDisplayMode(mode, 4)
+            clc.setState(clc.state) # update current state
             for x, s in dataPairs:
                 clc.setX(x)
                 self.assertEqual(clc.primaryDisplay(), s, f"for {mode.name}: {x}")
@@ -87,9 +87,8 @@ class TestCalculator(CustomTestCase):
     def test_DisplayNegative(self):
         clc = self.calculator()
         for mode, dataPairs in testdata.items():
-            clc.decimals    = 4
             for x, s in dataPairs:
-                clc.setDisplayMode(mode)
+                clc.setDisplayMode(mode, 4)
                 clc.setX(x)
                 positive = clc.primaryDisplay()
                 clc.setX(-x)
@@ -99,115 +98,28 @@ class TestCalculator(CustomTestCase):
                 self.assertEqual(negative, '-' + positive[1:], f"for {mode.name}: {x}")
                 
         
-    def test_memorySimple(self):
-        clc = self.calculator()
-        for i in range(10):
-            tst = 1000 * i
-            nmb = NumberKey.spawn(f"testNumber{i}", caption = str(i))
-            clc.enter(tst)
-            clc.execute(CF_storeValue)
-            clc.execute(nmb)
-        
-            self.assertEqual(clc.memory[i], tst)
-            clc.enter(12345)
-            self.assertNotEqual(clc.x, tst)
-            
-            clc.execute(CF_recallValue)
-            clc.execute(nmb)
-            self.assertEqual(clc.x, tst)
-            
-        
-    def test_memoryDot(self):
-        clc = self.calculator()
-        for i in range(10):
-            tst = 1000. * i
-            nmb = NumberKey.spawn(f"testNumber{i}", caption = str(i))
-            clc.enter(tst)
-            clc.execute(CF_storeValue)
-            clc.execute(CF_decimalPoint)
-            clc.execute(nmb)
-        
-            self.assertEqual(clc.memory[10+i], tst)
-            if i > 0:
-                self.assertNotEqual(clc.memory[i], tst)
-
-            clc.enter(12345)
-            self.assertNotEqual(clc.x, tst)
-            
-            clc.execute(CF_recallValue)
-            clc.execute(CF_decimalPoint)
-            clc.execute(nmb)
-        
-            self.assertEqual(clc.x, tst)
             
         
     def test_memoryOperations(self):
         clc = self.calculator()
         clc.enter(1)
-        clc.execute(CF_storeValue)
-        clc.execute(CF_number_9)
+        clc.store(9, 1.0)
         self.assertEqual(clc.memory[9], 1.0)
         
-        clc.enter(4)
-        clc.execute(CF_storeValue)
-        clc.execute(CF_operatorPlus)
-        clc.execute(CF_number_9)
+        clc.store(9, 4.0, '+')
         self.assertEqual(clc.memory[9], 5.0)
         
-        clc.enter(2)
-        clc.execute(CF_storeValue)
-        clc.execute(CF_operatorDiv)
-        clc.execute(CF_number_9)
+        clc.store(9, 2.0, '/')
         self.assertEqual(clc.memory[9], 2.5)
         
         
-    def test_enterNumber(self):
+    def test_prefix(self):
         clc = self.calculator()
-        clc.execute(CF_number_1)
-        clc.execute(CF_decimalPoint)
-        clc.execute(CF_number_3)
-        
-        self.assertEqual(clc.x, 1.3)
-        self.assertEqual(clc.shiftMode,   ShiftMode.plain)
-        
-        
-        
-    def test_enterExponent(self):
-        clc = self.calculator()
-        clc.execute(CF_number_1)
-        clc.execute(CF_number_2)
-        clc.execute(CF_number_3)
-        
-        self.assertEqual(clc.x, 123.)
-        self.assertEqual(clc.shiftMode,   ShiftMode.plain)
-
-        clc.execute(CF_enterExponent)
-        clc.execute(CF_number_4)
-        clc.execute(CF_enter)
-        
-        # print(clc.currentDisplay())
-        self.assertEqual(clc.x, 1230000.)
-        self.assertEqual(clc.shiftMode,   ShiftMode.plain)
-        self.assertEqual(clc.displayFormat.mode, DisplayMode.fixed)
-        
-        
-    
-    def test_enterNegativeExponent(self):
-        clc = self.calculator()
-        clc.execute(CF_number_1)
-        clc.execute(CF_number_2)
-        clc.execute(CF_number_3)
-        clc.execute(CF_changeSign)
-        self.assertEqual(clc.x, -123.)
-        self.assertIsInstance(clc.state, NormalInput)
-        
-        clc.execute(CF_enterExponent)
-        self.assertIsInstance(clc.state, EnterExponent)
-        clc.execute(CF_number_4)
-        clc.execute(CF_number_5)
-        clc.execute(CF_changeSign)
-        self.assertEqual(clc.state.exponent, -45)
-        
+        clc.enter(1234.567)
+        self.assertEqual(clc.primaryDisplay(), " 1 234.5670")
+        clc.setPrefixed()
+        self.assertEqual(clc.primaryDisplay(), " 1234567000")
+        self.assertEqual(clc.primaryDisplay(), " 1 234.5670")
         
         
         

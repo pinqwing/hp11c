@@ -1,41 +1,62 @@
-from engine.numberFormat import NumberFormat, EnterExponentFormat
-from engine.calculatorFunction import CF_enterExponent, CF_decimalPoint,\
-    CF_storeValue, CF_recallValue, CalculatorFunction, arithmeticFunction
-from engine.calculatorFunction.arithmeticFunction import CF_changeSign,\
-    CF_operatorPlus, CF_operatorMin, CF_operatorMul, CF_operatorDiv
-from engine import calculatorFunction
+import inspect
+from engine.numberFormat import NumberFormat, EnterExponentFormat, DisplayMode
+from engine.calculatorFunction import (CF_enterExponent, CF_decimalPoint,
+    CF_storeValue, CF_recallValue, CF_notationModeFix, CF_notationModeEng, CF_notationModeSci)
+from engine.calculatorFunction.arithmeticFunction import (CF_changeSign,
+    CF_operatorPlus, CF_operatorMin, CF_operatorMul, CF_operatorDiv)
+
 
 DISPLAY_SIZE = 11
 
 class CalculatorState: 
-    label = None
+    label        = None
+    trigger      = None
+    stateChanges = {}
         
+    @classmethod
+    def registerSubclasses(cls):
+        module = inspect.getmodule(inspect.stack()[1].frame)
+        for _, stateClass in inspect.getmembers(module, inspect.isclass):
+            if issubclass(stateClass, cls):
+                function = getattr(stateClass, "trigger", None)
+                if function is not None:
+                    cls.stateChanges[function] = stateClass
+
+    
     def __init__(self, calculator):
         self.calculator = calculator
         self.formatter  = NumberFormat(size = DISPLAY_SIZE)
         self.calculator.setState(self)
-        
+
 
     def __str__(self):
         return self.label
     
     
-    def handleFunction(self, function):
+    def __call__(self, function):
         if function is not None:
+            self.handleFunction(function)
+            
+    
+    def toString(self):
+        return self.formatter.toString(self.calculator.x)
+    
+    
+    def handleFunction(self, function):
+        state = self.stateChanges.get(function, False)
+        if state:
+            self.changeState(state)
+        else:
             function.execute(self.calculator)
         
 
     def changeState(self, stateClass, function = None):
         # print(f"{type(self).__name__} --> {stateClass.__name__}")
         nextState = stateClass(self.calculator)
-        nextState.handleFunction(function)
+        nextState(function)
         return nextState
 
 
-    def toString(self):
-        return self.formatter.toString(self.calculator.x)
-    
-    
     
  
 class Ready(CalculatorState):
@@ -54,19 +75,7 @@ class Ready(CalculatorState):
 
 
     def handleFunction(self, function):
-        if function is None: return 
-        
-        if function == CF_storeValue:
-            self.changeState(StoreMemory)
-
-        elif function == CF_recallValue:
-            self.changeState(RecallMemory)
-
-        elif function == CF_enterExponent:
-            self.calculator.enter(1)
-            self.changeState(EnterExponent)
-            
-        elif function.numeric:
+        if function.numeric:
             self.calculator.enter()
             self.changeState(NormalInput, function)
         
@@ -74,6 +83,7 @@ class Ready(CalculatorState):
             super().handleFunction(function)
             
             
+# --------------------------------------------------------------------------------------------------
         
         
 class NormalInput(CalculatorState):
@@ -119,28 +129,19 @@ class NormalInput(CalculatorState):
             function.execute(self)
             self.calculator.setX(self.value())
         
-        else:
-            match function:
-                case arithmeticFunction.CF_changeSign:
-                    self.negate()
+        elif function == CF_changeSign:
+            self.negate()
                         
-                case calculatorFunction.CF_enterExponent:
-                    self.changeState(EnterExponent)
-                    
-                case calculatorFunction.CF_storeValue:
-                    self.changeState(StoreMemory)
-        
-                case calculatorFunction.CF_recallValue:
-                    self.changeState(RecallMemory)
-        
-                case _:
-                    self.changeState(Ready, function)
+        else:
+            state = self.stateChanges.get(function, Ready)
+            self.changeState(state, function)
 
 
 
 
 class EnterExponent(CalculatorState):
-    label = "10^x"
+    label   = "10^x"
+    trigger = CF_enterExponent
     
     def __init__(self, calculator):
         super().__init__(calculator)
@@ -162,7 +163,7 @@ class EnterExponent(CalculatorState):
 
 
     def handleFunction(self, function):
-        if function is None or function == CF_enterExponent:
+        if function == CF_enterExponent:
             return
 
         elif function == CF_changeSign:
@@ -173,10 +174,12 @@ class EnterExponent(CalculatorState):
             self.calculator.setX(self.value())
             
         else:
-            self.changeState(Ready, function)
+            state = self.stateChanges.get(function, Ready)
+            self.changeState(state, function)
             
            
            
+# --------------------------------------------------------------------------------------------------
             
 class _MemoryState(NormalInput):        
     label = "memo"
@@ -193,9 +196,6 @@ class _MemoryState(NormalInput):
     
     
     def handleFunction(self, function):
-        if function is None:
-            return
-        
         if function.numeric:
             if function == CF_decimalPoint:
                 self.register = 10
@@ -211,10 +211,10 @@ class _MemoryState(NormalInput):
 
 
 
-
 class StoreMemory(_MemoryState):
-    label = "store"
-
+    label   = "store"
+    trigger = CF_storeValue
+    
     def __init__(self, calculator):
         super().__init__(calculator)
         self.operator = '='
@@ -237,7 +237,52 @@ class StoreMemory(_MemoryState):
 
 
 class RecallMemory(_MemoryState):        
-    label = "recall"
+    label   = "recall"
+    trigger = CF_recallValue
     
     def run(self):
         self.calculator.recall(self.register)
+
+
+
+# --------------------------------------------------------------------------------------------------
+
+class SetDisplay(CalculatorState):
+    label   = "displ"
+    # trigger = CF_storeValue
+    
+    def __init__(self, calculator):
+        super().__init__(calculator)
+        
+
+    def handleFunction(self, function):
+        if function.numeric and function.isFigure():
+            self.calculator.setDisplayMode(self.mode, decimals = function.numValue())
+                
+        self.changeState(Ready)
+
+
+class SetFixedDisplay(SetDisplay):
+    label   = "fix"
+    trigger = CF_notationModeFix
+    mode    = DisplayMode.fixed
+    
+        
+class SetScientificDisplay(SetDisplay):
+    label   = "sci"
+    trigger = CF_notationModeSci
+    mode    = DisplayMode.scientific
+    
+        
+class SetEngineeringDisplay(SetDisplay):
+    label   = "eng"
+    trigger = CF_notationModeEng
+    mode    = DisplayMode.engineering
+    
+        
+
+                
+
+
+CalculatorState.registerSubclasses()
+    
