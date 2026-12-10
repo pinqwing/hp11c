@@ -6,10 +6,11 @@ from engine.const import Number, ShiftMode
 
 
 class ArithmeticFunction(CalculatorFunction):
-    argCount    = -1
-    returnMode  = ShiftMode.plain
-    fn          = lambda *args: 0.0
-
+    argCount        = -1
+    returnMode      = ShiftMode.plain
+    fn              = lambda *args: 0.0
+    affectsLastX    = True
+    
     @classmethod
     def __exec__(cls, this):
         assert cls.argCount >= 0, f"undefined argCount in class {cls}"
@@ -58,14 +59,14 @@ CF_logarithmNatural      = UnaryFunction.spawn('CF_logarithmBaseE', caption = 'L
 CF_logarithmBase10       = UnaryFunction.spawn('CF_logarithmBase10',caption = 'LOG',    fn = math.log10)
 CF_factorial             = UnaryFunction.spawn('CF_factorial',      caption = 'x!',     fn = ffactorial)
 CF_square                = UnaryFunction.spawn('CF_square',         caption = 'x²',     fn = lambda x: x*x)
-CF_sqareRoot             = UnaryFunction.spawn('CF_sqareRoot',      caption = '√x',     fn = math.sqrt)
+CF_squareRoot            = UnaryFunction.spawn('CF_squareRoot',     caption = '√x',     fn = math.sqrt)
 CF_exponent              = UnaryFunction.spawn('CF_exponent',       caption = 'e^-1',   fn = math.exp)
 
 CF_operatorPlus          = BinaryFunction.spawn('CF_operatorPlus',  caption = '+',      fn = Number.__add__)
 CF_operatorMin           = BinaryFunction.spawn('CF_operatorMin',   caption = '-',      fn = Number.__sub__)
 CF_operatorMul           = BinaryFunction.spawn('CF_operatorMul',   caption = '×',      fn = Number.__mul__)
 CF_operatorDiv           = BinaryFunction.spawn('CF_operatorDiv',   caption = '÷',      fn = Number.__truediv__)
-CF_operatorPower         = BinaryFunction.spawn('CF_operatorPower', caption = 'y^x',    fn = lambda y, x: x.__pow__(y))
+CF_operatorPower         = BinaryFunction.spawn('CF_operatorPower', caption = 'y^x',    fn = lambda y, x: y.__pow__(x))
 CF_percentage            = BinaryFunction.spawn('CF_percentage',    caption = '%',      fn = lambda y, x: x * y / 100.)
 CF_deltaPercent          = BinaryFunction.spawn('CF_deltaPercent',  caption = 'Δ%',     fn = lambda y, x: 100 * (x - y) / y)
 

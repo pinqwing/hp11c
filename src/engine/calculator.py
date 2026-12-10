@@ -53,15 +53,6 @@ class HP11C(Stack):
         self.state.handleFunction(function)
         
 
-    def __getX(self, input = False):
-        if self.receivingInput or input:
-            try:    result = float(self.userInput) * 10**int(self.userExpnt)
-            except: result = 0.
-        else:
-            result = super().getX()
-        return result
-    
-    
     def setAngularMode(self, mode: AngularMode):
         self.angularMode = mode
     
@@ -70,7 +61,6 @@ class HP11C(Stack):
         self.displayFormat.mode  = mode
         if decimals >= 0:
             self.displayFormat.precision = decimals
-        # self.state.formatter.setFormat(self.displayFormat)
         
         
     def setShiftMode(self, mode: ShiftMode):
@@ -87,8 +77,8 @@ class HP11C(Stack):
         state.formatter.setFormat(self.displayFormat)
 
 
-    def setPrefixed(self): # prefixed to show entire mantisse
-        self.prefixed = True
+    def setPrefixed(self, value = True): # prefixed to show entire mantisse
+        self.prefixed = value
         
         
     def toRadians(self, value):
@@ -123,7 +113,13 @@ class HP11C(Stack):
         
             
     def primaryDisplay(self):    
-        if self.prefixed: # show mantisse
+        if abs(self.x) >= 1E100: # overflow
+            if self.prefixed:
+                return "9"*10
+            else:
+                return (" " if self.x > 0 else "-") + "9.999999 99"
+        
+        elif self.prefixed: # show mantisse
             self.prefixed = False
             s = [c for c in str(self.x) if c in string.digits]
             s+= ['0'] * max(0, DISPLAY_SIZE -1 - len(s))
@@ -134,6 +130,7 @@ class HP11C(Stack):
     
     
     def currentDisplay(self):
+        # primary display & annunciators
         items = {
                 DisplayLabel.displ: self.primaryDisplay(),
                 DisplayLabel.user : "",
@@ -165,13 +162,12 @@ class HP11C(Stack):
                     raise ErrorCondition(2, e.args[1])
                 except MemoryError as e:
                     raise ErrorCondition(3, e.args[0])
-        # print(self.primaryDisplay(), self.state)
         
 
 
     def inputByTag(self, tag):
         button   = self.buttons.get(tag)
-        return self._processButton(button)
+        self._processButton(button)
     
     
     def inputByKey(self, key, code, shiftKey, ctrlKey, altKey):
@@ -179,7 +175,7 @@ class HP11C(Stack):
         if button is not None:
             if shiftKey: self.setShiftMode(ShiftMode.fMode)
             if altKey:   self.setShiftMode(ShiftMode.gMode)
-        return self._processButton(button)
+        self._processButton(button)
         
     
 if __name__ == '__main__':

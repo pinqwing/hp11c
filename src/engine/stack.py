@@ -2,13 +2,21 @@ from collections import deque
 from engine.const import Number, ShiftMode
 import string
 
-
+"""
+There are four functions — [ENTER], [CLx], [Σ+], and [Σ-] — which
+disable the stack. They do not provide for the lifting of the stack
+when the next number is keyed in. Following the execution of one
+of these functions, keying in a new number will simply write over
+the currently displayed number instead of causing the stack to lift.
+(Although the stack lifts when [ENTER] is pressed, it will not lift
+when the next number is keyed in. TODO!!
+"""
 class Stack(deque): 
     
     def __init__(self):
         super().__init__(maxlen = 4)
         self.clearStack()
-        self._lastX = self.x
+        self._lastX = 0.0
 
 
     def __str__(self):
@@ -21,13 +29,17 @@ class Stack(deque):
         
 
     def enter(self, newX = None):
-        self._lastX = super().pop()
+        super().pop()
         self.insert(0, self.x if newX is None else Number(newX))
 
 
+    def enterSequence(self, *newValues):
+        for nv in newValues:
+            self.enter(nv)
+            
+             
     def lastX(self):
-        super().pop()
-        self.insert(0, self._lastX)
+        self.enter(self._lastX)
 
 
     def getX(self):
@@ -35,8 +47,11 @@ class Stack(deque):
     
     
     def setX(self, value):
-        self._lastX = self.x
         self[0]     = Number(value)
+
+
+    def saveX(self):        
+        self._lastX = self.x
         
         
     def setY(self, value):

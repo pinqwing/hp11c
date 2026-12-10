@@ -33,7 +33,8 @@ class CalculatorFunction(metaclass = fancytype):
     _subclasses_ = {}
     numeric      = False
     returnMode   = ShiftMode.none
-     
+    affectsLastX = False     
+    
     @classmethod
     def registerSubclasses(cls):
         module = inspect.getmodule(inspect.stack()[1].frame)
@@ -56,6 +57,8 @@ class CalculatorFunction(metaclass = fancytype):
         
     @classmethod
     def execute(cls, this):
+        if cls.affectsLastX:
+            this.saveX()
         cls.__exec__(this)
         # print(cls)
         

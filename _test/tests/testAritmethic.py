@@ -147,7 +147,7 @@ class TestArithmeticFunction(CustomTestCase):
 
     def test_CF_sqareRoot(self):
         tst = 3.1623
-        fn  = CF_sqareRoot
+        fn  = CF_squareRoot
         self.calculator.execute(fn)
         self.assertAlmostEqual(self.calculator.x, tst, delta = 0.001)
         

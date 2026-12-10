@@ -100,47 +100,51 @@ class ButtonFunction:
     
     @staticmethod
     def links():
-        return {"0":     ButtonFunction(CF_factorial, CF_number_0, CF_average, default = CF_number_0),
-                "1":     ButtonFunction(CF_permutations, CF_number_1, CF_combinations, default = CF_number_1),
-                "2":     ButtonFunction(CF_convertToMinuteHours, CF_number_2, CF_convertToDecimalHours, default = CF_number_2),
-                "3":     ButtonFunction(CF_convertToRadians, CF_number_3, CF_convertToDegrees, default = CF_number_3),
-                "4":     ButtonFunction(CF_swap_x_I, CF_number_4, CF_setFlag, default = CF_number_4),
-                "5":     ButtonFunction(CF_decrementSkipIfEqual, CF_number_5, CF_clearFlag, default = CF_number_5),
-                "6":     ButtonFunction(CF_incrementSkipIfGreater, CF_number_6, CF_testFlag, default = CF_number_6),
+        return {
+                "sqrt":  ButtonFunction(CF_userKeyA, CF_squareRoot, CF_square),
+                "exp":   ButtonFunction(CF_userKeyB, CF_exponent, CF_logarithmNatural),
+                "10x":   ButtonFunction(CF_userKeyC, CF_exponentOf10, CF_logarithmBase10),
+                "pwr":   ButtonFunction(CF_userKeyD, CF_operatorPower, CF_percentage),
+                "inv":   ButtonFunction(CF_userKeyE, CF_reciprokeValue, CF_deltaPercent),
+                "chs":   ButtonFunction(CF_pi, CF_changeSign, CF_absoluteValue),
                 "7":     ButtonFunction(CF_notationModeFix, CF_number_7, CF_angleModeDegrees, default = CF_number_7),
                 "8":     ButtonFunction(CF_notationModeSci, CF_number_8, CF_angleModeRadians, default = CF_number_8),
                 "9":     ButtonFunction(CF_notationModeEng, CF_number_9, CF_angleModeGrades, default = CF_number_9),
-                "dot":   ButtonFunction(CF_linearEstimateAndCoC, CF_decimalPoint, CF_standardDeviation, default = CF_decimalPoint),
-                "10x":   ButtonFunction(CF_userKeyC, CF_exponentOf10, CF_logarithmBase10),
-                "bsp":   ButtonFunction(CF_showMantissa, CF_backarrow, CF_clearX_Register),
-                "chs":   ButtonFunction(CF_pi, CF_changeSign, CF_absoluteValue),
-                "cos":   ButtonFunction(CF_indirectOperation, CF_cosinus, CF_arcCosinus, hyperbole = CF_cosh, hyper_inv = CF_arcCosh),
                 "div":   ButtonFunction(CF_test_x_le_y, CF_operatorDiv, CF_test_x_lt_0),
+                
+                "sst":   ButtonFunction(CF_label, CF_singleStep, CF_backStep),
+                "gto":   ButtonFunction(CF_hyperbolic, CF_goto, CF_hyperbolicInv),
+                "sin":   ButtonFunction(CF_swap_x_Indirect, CF_sinus, CF_arcSinus, hyperbole = CF_sinh, hyper_inv = CF_arcSinh),
+                "cos":   ButtonFunction(CF_indirectOperation, CF_cosinus, CF_arcCosinus, hyperbole = CF_cosh, hyper_inv = CF_arcCosh),
+                "tan":   ButtonFunction(CF_indexRegister, CF_tangens, CF_arcTangens, hyperbole = CF_tanh, hyper_inv = CF_arcTanh),
                 "eex":   ButtonFunction(CF_convertToCartesian, CF_enterExponent, CF_convertToPolar),
+                "4":     ButtonFunction(CF_swap_x_I, CF_number_4, CF_setFlag, default = CF_number_4),
+                "5":     ButtonFunction(CF_decrementSkipIfEqual, CF_number_5, CF_clearFlag, default = CF_number_5),
+                "6":     ButtonFunction(CF_incrementSkipIfGreater, CF_number_6, CF_testFlag, default = CF_number_6),
+                "mul":   ButtonFunction(CF_test_x_gt_y, CF_operatorMul, CF_test_x_gt_0),
+
+                "rs":    ButtonFunction(CF_pause, CF_runStop, CF_toggleProgramMode),
+                "gsb":   ButtonFunction(CF_clearStatistics, CF_gosub, CF_return),
+                "r":     ButtonFunction(CF_clearProgram, CF_rollStackDown, CF_rollStackUp),
+                "swap":  ButtonFunction(CF_clearRegisters, CF_swap_x_y, CF_round),
+                "bsp":   ButtonFunction(CF_showMantissa, CF_backarrow, CF_clearX_Register),
                 "enter": ButtonFunction(CF_randomNumber, CF_enter, CF_lastX, 
                                         css = {"height": f'{68 + 128}px', "padding-top": "13px", "background-image": "url('enter.png')"},
                                         captions = False),
-                "exp":   ButtonFunction(CF_userKeyB, CF_exponent, CF_logarithmNatural),
+                "1":     ButtonFunction(CF_permutations, CF_number_1, CF_combinations, default = CF_number_1),
+                "2":     ButtonFunction(CF_convertToMinuteHours, CF_number_2, CF_convertToDecimalHours, default = CF_number_2),
+                "3":     ButtonFunction(CF_convertToRadians, CF_number_3, CF_convertToDegrees, default = CF_number_3),
+                "min":   ButtonFunction(CF_test_x_ne_y, CF_operatorMin, CF_test_x_ne_0),
+
+                "on":    ButtonFunction(None, CF_switchOn, None),
                 "f":     ButtonFunction(CF_shiftF, CF_shiftF, CF_shiftF, css = {"background-image": "url('keyf.png')"}, captions = False),
                 "g":     ButtonFunction(CF_shiftG, CF_shiftG, CF_shiftG, css = {"background-image": "url('keyg.png')"}, captions = False),
-                "gsb":   ButtonFunction(CF_clearStatistics, CF_gosub, CF_return),
-                "gto":   ButtonFunction(CF_hyperbolic, CF_goto, CF_hyperbolicInv),
-                "inv":   ButtonFunction(CF_userKeyE, CF_reciprokeValue, CF_deltaPercent),
-                "min":   ButtonFunction(CF_test_x_ne_y, CF_operatorMin, CF_test_x_ne_0),
-                "mul":   ButtonFunction(CF_test_x_gt_y, CF_operatorMul, CF_test_x_gt_0),
-                "on":    ButtonFunction(None, CF_switchOn, None),
-                "plus":  ButtonFunction(CF_test_x_eq_y, CF_operatorPlus, CF_test_x_eq_0),
-                "pwr":   ButtonFunction(CF_userKeyD, CF_operatorPower, CF_percentage),
-                "r":     ButtonFunction(CF_clearProgram, CF_rollStackDown, CF_rollStackUp),
-                "rcl":   ButtonFunction(CF_toggleUserMode, CF_recallValue, CF_memoryStatus),
-                "rs":    ButtonFunction(CF_pause, CF_runStop, CF_toggleProgramMode),
-                "sigma": ButtonFunction(CF_linearRegression, CF_statisticsAdd, CF_statisticsSubtract),
-                "sin":   ButtonFunction(CF_swap_x_Indirect, CF_sinus, CF_arcSinus, hyperbole = CF_sinh, hyper_inv = CF_arcSinh),
-                "sqrt":  ButtonFunction(CF_userKeyA, CF_sqareRoot, CF_square),
-                "sst":   ButtonFunction(CF_label, CF_singleStep, CF_backStep),
                 "sto":   ButtonFunction(CF_fraction, CF_storeValue, CF_integer),
-                "swap":  ButtonFunction(CF_clearRegisters, CF_swap_x_y, CF_round),
-                "tan":   ButtonFunction(CF_indexRegister, CF_tangens, CF_arcTangens, hyperbole = CF_tanh, hyper_inv = CF_arcTanh),
+                "rcl":   ButtonFunction(CF_toggleUserMode, CF_recallValue, CF_memoryStatus),
+                "0":     ButtonFunction(CF_factorial, CF_number_0, CF_average, default = CF_number_0),
+                "dot":   ButtonFunction(CF_linearEstimateAndCoC, CF_decimalPoint, CF_standardDeviation, default = CF_decimalPoint),
+                "sigma": ButtonFunction(CF_linearRegression, CF_statisticsAdd, CF_statisticsSubtract),
+                "plus":  ButtonFunction(CF_test_x_eq_y, CF_operatorPlus, CF_test_x_eq_0),
                 }
         
         
@@ -216,4 +220,4 @@ if __name__ == '__main__':
     for b in sorted(ButtonFunctions().values(), key = lambda b: b.y * 10 + b.x):
         print(b.generateHtml())
     
-    # ButtonFunctions().help()
+    ButtonFunctions().help()

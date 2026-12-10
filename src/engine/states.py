@@ -1,7 +1,8 @@
 import inspect
 from engine.numberFormat import NumberFormat, EnterExponentFormat, DisplayMode
 from engine.calculatorFunction import (CF_enterExponent, CF_decimalPoint,
-    CF_storeValue, CF_recallValue, CF_notationModeFix, CF_notationModeEng, CF_notationModeSci)
+    CF_storeValue, CF_recallValue, CF_notationModeFix, CF_notationModeEng, CF_notationModeSci,
+    CF_backarrow)
 from engine.calculatorFunction.arithmeticFunction import (CF_changeSign,
     CF_operatorPlus, CF_operatorMin, CF_operatorMul, CF_operatorDiv)
 
@@ -76,7 +77,11 @@ class Ready(CalculatorState):
 
     def handleFunction(self, function):
         if function.numeric:
-            self.calculator.enter()
+            if function == CF_backarrow:
+                self.calculator.setX(0)
+                function = None # handeled = True
+            else:
+                self.calculator.enter()
             self.changeState(NormalInput, function)
         
         else:
