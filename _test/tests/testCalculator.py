@@ -1,9 +1,6 @@
-from engine.calculator import HP11C
 from engine import *
 
-from _testBasics import TestMaker
-from _testCase import CustomTestCase
-from engine.states import NormalInput, EnterExponent
+from tests._calculatorTest import CalculatorTestcase
 
 
 testdata = {
@@ -19,20 +16,13 @@ testdata = {
                 }
         
 
-class TestCalculator(CustomTestCase):
+class TestCalculator(CalculatorTestcase):
         
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         
         
-    def calculator(self, x=0, y=0, z=0, t=0):
-        calculator = HP11C()
-        for x in (t, z, y, x):
-            calculator.enter(x)
-        return calculator
-
-
     def test_Memory(self):
         clc = self.calculator(123.456)
         clc.store(1)

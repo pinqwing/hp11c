@@ -108,6 +108,10 @@ class HP11C(Stack):
         self.clearStack()
         
 
+    def getSigma(self):
+        return [self.memory[i] for i in range(6)]
+                
+                
     def round(self):
         self.setX(round(self.x, self.displayFormat.precision))
         

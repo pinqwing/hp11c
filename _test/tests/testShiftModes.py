@@ -1,24 +1,11 @@
-from engine.const import ShiftMode
-from engine.calculator import HP11C
-
-from _testCase import CustomTestCase
 from engine import *
+from engine.calculator import HP11C
+from tests._calculatorTest import CalculatorTestcase
 
 
-class TestShiftModes(CustomTestCase):
+
+class TestShiftModes(CalculatorTestcase):
         
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        
-        
-    def calculator(self, x=0, y=0, z=0, t=0):
-        calculator = HP11C()
-        for x in (t, z, y, x):
-            calculator.enter(x)
-        return calculator
-
-
     def test_fAndG(self):
         clc = self.calculator()
         self.assertEqual(clc.shiftMode, ShiftMode.plain)

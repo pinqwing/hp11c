@@ -2,36 +2,35 @@ import math
 from engine.const import AngularMode, ShiftMode
 from engine.calculatorFunction import CalculatorFunction
 import cmath
+from engine.calculatorFunction.arithmeticFunction import UnaryFunction
 
 
-class CF_convertToDegrees(CalculatorFunction):
+class CF_convertToDegrees(UnaryFunction):
     # radians to decimal degrees from radiansINDEPENDENT of angularMode
     "→DEG"
     @classmethod
-    def __exec__(cls, this):
-        radians = this.x 
-        this.setX(AngularMode.degrees.fromRadians(radians))  # @UndefinedVariable
+    def __exec__(cls, this, radians):
+        return AngularMode.degrees.fromRadians(radians)  # @UndefinedVariable
 
 
-class CF_convertToRadians(CalculatorFunction):
+class CF_convertToRadians(UnaryFunction):
     # convert decimal degrees to radians INDEPENDENT of angularMode
     "→RAD"
     @classmethod
-    def __exec__(cls, this):
-        degrees = this.x
-        this.setX(AngularMode.degrees.toRadians(degrees))  # @UndefinedVariable
+    def __exec__(cls, this, degrees):
+        return AngularMode.degrees.toRadians(degrees)  # @UndefinedVariable
     
 
 
     
-class GoniometricFunction(CalculatorFunction):
-    returnMode = ShiftMode.plain
+class GoniometricFunction(UnaryFunction):
+    # returnMode = ShiftMode.plain
     
     @classmethod
-    def __exec__(cls, this):
-        radians = this.toRadians(this.x) 
-        newX    = cls.fn(radians)
-        this.setX(newX)
+    def __exec__(cls, this, x):
+        radians = this.toRadians(x) 
+        return cls.fn(radians)
+
         
 CF_cosinus      = GoniometricFunction.spawn("cosinus",      caption = "COS",    fn = math.cos)
 CF_sinus        = GoniometricFunction.spawn("sinus",        caption = "SIN",    fn = math.sin)
@@ -46,9 +45,9 @@ CF_tanh         = GoniometricFunction.spawn("tanh",         caption = "TANH",   
         
 class GoniometricFunctionArc(GoniometricFunction):
     @classmethod
-    def __exec__(cls, this):
-        radians = cls.fn(this.x)
-        this.setX(this.fromRadians(radians))
+    def __exec__(cls, this, x):
+        radians = cls.fn(x)
+        return this.fromRadians(radians)
     
 CF_arcCosinus   = GoniometricFunctionArc.spawn("arcCosinus",   caption = "COS^-1",  fn = math.acos)
 CF_arcSinus     = GoniometricFunctionArc.spawn("arcSinus",     caption = "SIN^-1",  fn = math.asin)

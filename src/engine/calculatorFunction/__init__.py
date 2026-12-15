@@ -31,8 +31,9 @@ class fancytype(type):
 
 class CalculatorFunction(metaclass = fancytype):
     _subclasses_ = {}
+    argCount     = 0 # number of operands to pull from the stack = nr of args offered to __exec__
     numeric      = False
-    returnMode   = ShiftMode.none
+    # returnMode   = ShiftMode.none
     affectsLastX = False     
     
     @classmethod
@@ -56,13 +57,50 @@ class CalculatorFunction(metaclass = fancytype):
 
         
     @classmethod
-    def execute(cls, this):
+    def _execute(cls, this):
         if cls.affectsLastX:
             this.saveX()
         cls.__exec__(this)
         # print(cls)
         
+    @classmethod
+    def execute(cls, this):
+        # save last X:
+        if cls.affectsLastX:
+            this.saveX()
+            
+        # pull operands from the stack:
+        args = this.pop(cls.argCount)
         
+        # call specific execution:
+        ret = cls.__exec__(this, *args)
+        
+        # push result back onto the stack:
+        this.push(ret)
+
+        
+        
+        
+    @classmethod
+    def checkExecParams(cls):
+        x = getattr(cls, "__exec__", None)
+        if x is not None:
+            sig     = inspect.signature(x)
+            params  = set(sig.parameters)
+            params.remove("this")
+            return (len(params) == cls.argCount), cls.argCount, params 
+        return True, cls.argCount, set()
+    
+                
+    @classmethod
+    def subclassesWithWrongParamCount(cls):
+        for sub in cls.all():
+            if "CF_" in sub.__name__:
+                ok, n, params = sub.checkExecParams()
+                if not ok:
+                    yield (sub)
+
+    
     @classmethod
     def subclassesWithoutExec(cls):
         
@@ -112,6 +150,13 @@ class NumberKey(CalculatorFunction):
         return not math.isnan(cls.numValue())
             
             
+    @classmethod
+    def execute(cls, this):
+        # 'this' in NumberKeys points to an InputState that does not
+        # conform the interface of stack. 
+        cls.__exec__(this)
+
+    
     @classmethod
     def __exec__(cls, this):
         value = cls.value if hasattr(cls, "value") else cls.caption 
@@ -214,13 +259,20 @@ if __name__ == '__main__':
     from engine import *
     from _collections import defaultdict
     
-    FunctionsToDo = CalculatorFunction.subclassesWithoutExec() 
-    
-    modules = defaultdict(list)
-    for cls in FunctionsToDo:
-        modules[inspect.getmodule(cls).__name__].append(cls)        
+    def reportSubclasses(Functions, category = "reported"):
+        modules = defaultdict(list)
+        for cls in Functions:
+            modules[inspect.getmodule(cls).__name__].append(cls)        
+                    
+        if any(modules):
+            print(f"----- {category} ---------------:")
+            
+        for mod, subs in modules.items():
+            print(f"\n* in {mod}: ----- ")
+            for sub in sorted(subs, key = lambda sub: str(sub)): 
+                print(f"    - {sub}")
+        print("\n\n")
                 
-    for mod, subs in modules.items():
-        print(f"\n* in {mod}: -----")
-        for sub in sorted(subs, key = lambda sub: str(sub)): 
-            print(f"    - {sub}")
+                
+    reportSubclasses(CalculatorFunction.subclassesWithoutExec(), "missing __exec__()")
+    reportSubclasses(CalculatorFunction.subclassesWithWrongParamCount(), "__exec__() parameter mistmatch")

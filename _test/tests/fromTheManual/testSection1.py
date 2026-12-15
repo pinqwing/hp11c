@@ -119,7 +119,7 @@ class TestManualSection1(CustomTestCase):
         min = CF_operatorMin
         mul = CF_operatorMul
         div = CF_operatorDiv
-        sqt = CF_squareRoot
+        sqt = CF_squareRoot 
         
         def calc(op1, operator, op2):
             # print(op1, op2)

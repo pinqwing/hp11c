@@ -1,36 +1,12 @@
-from engine.calculator import HP11C
-from engine.calculatorFunction import *
-from engine.const import AngularMode
-
-import math
-from _testBasics import TestMaker
-from _testCase import CustomTestCase
-from engine.calculatorFunction.arithmeticFunction import CF_operatorDiv
+from engine import *
 from engine.states import NormalInput, Ready
-
-FN_NOP = CalculatorFunction.spawn("NOP", __exec__ = lambda this: None)  # @UndefinedVariable
-
-
-class TestCalculatorFunctions(CustomTestCase):
-        
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+from tests._calculatorTest import CalculatorTestcase
 
 
-    def setUp(self):
-        super().setUp()        
-        self._calculator = None
-        FN_NOP.__exec__ = lambda this: self.skipTest("not implemented")
-        
-        
-    def calculator(self, x=0, y=0, z=0, t=0):
-        if self._calculator is None:  
-            self._calculator = HP11C()  
-        for x in (t, z, y, x):
-            self._calculator.enter(x)
-        return self._calculator
 
+class TestCalculatorFunctions(CalculatorTestcase):
+    persistentCalculator = True
+    
 
     def test_CF_angleModes(self):
         clc = self.calculator()

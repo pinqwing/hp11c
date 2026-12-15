@@ -1,6 +1,7 @@
 from collections import deque
 from engine.const import Number, ShiftMode
 import string
+from _py_warnings import deprecated
 
 """
 There are four functions — [ENTER], [CLx], [Σ+], and [Σ-] — which
@@ -16,7 +17,8 @@ class Stack(deque):
     def __init__(self):
         super().__init__(maxlen = 4)
         self.clearStack()
-        self._lastX = 0.0
+        self._lastX  = 0.0
+        self._lifted = True
 
 
     def __str__(self):
@@ -28,9 +30,26 @@ class Stack(deque):
         self.extend([0.0] *4)
         
 
+    def lift(self, newX = None, forceExecution = False):
+        if forceExecution or not self._lifted:
+            super().pop()
+            self.insert(0, self.x if newX is None else Number(newX))
+            self.lifted = True
+
+
     def enter(self, newX = None):
-        super().pop()
-        self.insert(0, self.x if newX is None else Number(newX))
+        self.lift(newX, forceExecution = True)
+
+
+    def push(self, v):
+        match v:
+            case None:
+                return
+            case tuple()|list():
+                for r in reversed(v):
+                    self.enter(r)
+            case _:
+                self.enter(v)
 
 
     def enterSequence(self, *newValues):
@@ -49,6 +68,11 @@ class Stack(deque):
     def setX(self, value):
         self[0]     = Number(value)
 
+        
+    def insertX(self, value):
+        self.lift() # effective only if required
+        self.replaceX(value)
+
 
     def saveX(self):        
         self._lastX = self.x
@@ -63,7 +87,7 @@ class Stack(deque):
         self.setX(newXvalue)
 
     
-    def pop(self, n=1):
+    def pop(self, n=1) -> list:
         result = []
         for _ in range(n):
             result.append(self.popleft())

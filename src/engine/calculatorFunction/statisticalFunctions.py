@@ -11,9 +11,9 @@ class StatisticalError(ValueError):
 class StatisticalFunction(CalculatorFunction):
 
     @classmethod
-    def execute(cls, this):
+    def execute(cls, this, *args):
         try:
-            cls.__exec__(this)
+            super().execute(this, *args)
         except Exception as e:
             raise StatisticalError(e)
 
@@ -37,12 +37,13 @@ class StatisticalFunction(CalculatorFunction):
 
 
 class CF_statisticsAdd(StatisticalFunction):
+    argCount = 1
     "Σ+"
     operator = '+'
     
     @classmethod
-    def __exec__(cls, this):
-        x, y = this.x, this.y
+    def __exec__(cls, this, x):
+        y = this.x # non destructive getY, y becam x after x.pop
         this.store(0, 1,     cls.operator)
         this.store(1, x,     cls.operator)
         this.store(2, x * x, cls.operator)
@@ -60,11 +61,12 @@ class CF_statisticsSubtract(CF_statisticsAdd):
 
 
 class SoSFunction(StatisticalFunction):
+    argCount = 2
 
     @classmethod
-    def __exec__(cls, this):
+    def __exec__(cls, this, *args):
         n, x, xx, y, yy, xy = [this.memory[i] for i in range(6)]
-        stack  = this.x, this.y 
+        stack  = args 
         rx, ry = cls.getXY(n, x, xx, y, yy, xy, stack)
         this.enter(ry)
         this.enter(rx)

@@ -1,16 +1,10 @@
+from engine import *
 from engine.calculator import HP11C
-from _testBasics import TestMaker
+from tests._calculatorTest import CalculatorTestcase
 
 
-from _testCase import CustomTestCase
-from engine.calculatorFunction.arithmeticFunction import CF_operatorPlus, CF_operatorMin,\
-    CF_operatorMul, CF_operatorDiv, CF_operatorPower
 
-class TestOperators(CustomTestCase):
-        
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+class TestOperators(CalculatorTestcase):
         
     def setUp(self):
         super().setUp()

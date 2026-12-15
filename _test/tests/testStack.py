@@ -1,10 +1,7 @@
 from engine.stack import Stack
-from _testBasics import TestMaker
+from tests._calculatorTest import CalculatorTestcase
 
-
-from _testCase import CustomTestCase
-
-class TestStack(CustomTestCase):
+class TestStack(CalculatorTestcase):
         
     @classmethod
     def setUpClass(cls):
@@ -16,13 +13,6 @@ class TestStack(CustomTestCase):
         for x in (4, 3, 2, 1):
             self.stack.enter(x)
  
-
-    def _checkRegisters(self, tst, x, y, z, t):
-        self.assertEqual(tst.x, x)
-        self.assertEqual(tst.y, y)
-        self.assertEqual(tst.z, z)
-        self.assertEqual(tst.t, t)
-
 
     def test_basic(self): 
         self._checkRegisters(self.stack, 1.0, 2.0, 3.0, 4.0)

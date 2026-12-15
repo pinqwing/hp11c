@@ -1,13 +1,11 @@
-from _testBasics import TestMaker
-from _testCase import CustomTestCase
-
 from engine.calculator import HP11C
 from engine.calculatorFunction.statisticalFunctions import CF_statisticsAdd,\
     CF_statisticsSubtract, CF_average, CF_standardDeviation, CF_linearRegression,\
     CF_linearEstimateAndCoC, StatisticalError
+from tests._calculatorTest import CalculatorTestcase
 
 
-class TestStack(CustomTestCase):
+class TestStatisticalFunctions(CalculatorTestcase):
     #          Y      X
     data = ((1.761, 5.552),
             (1.775, 5.963),
@@ -36,12 +34,27 @@ class TestStack(CustomTestCase):
 
     
     def calculator(self, data = []):
-        clc = HP11C()
+        clc = super().calculator()
         for i, t in enumerate(data):
             clc.memory[i] = t
         return clc
     
         
+    def test_singleStep(self):
+        clc = self.calculator()
+        x, y = self.data[0]
+        clc.enter(y)
+        clc.enter(x)
+        clc.execute(CF_statisticsAdd)
+        self.assertEqual(clc.memory[0], 1)
+        self.assertEqual(clc.x, 1)
+        self.assertEqual(clc.memory[1], x, "x")
+        self.assertEqual(clc.memory[2], x*x, "x2")
+        self.assertEqual(clc.memory[3], y, "y")
+        self.assertEqual(clc.memory[4], y*y, "x2")
+        self.assertEqual(clc.memory[5], x*y, "xy")
+            
+            
     def test_ExampleManual1(self):
         clc = self.calculator()
         for i, (y, x) in enumerate(self.data, 1):
@@ -50,7 +63,7 @@ class TestStack(CustomTestCase):
             clc.execute(CF_statisticsAdd)
             self.assertEqual(clc.memory[0], i)
             self.assertEqual(clc.x, i)
-            
+
         for i, t in enumerate(self.sosNotCorrected):
             self.assertAlmostEqual(clc.memory[i], t, msg = f"register {i}", delta = 0.0001)
             

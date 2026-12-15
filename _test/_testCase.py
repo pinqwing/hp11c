@@ -1,42 +1,11 @@
 import unittest
 import warnings
-import inspect
-from enum import EnumMeta, Enum
 from pathlib import Path
 
-
-class __metaverbosity__(EnumMeta):
-    # if an invalid argument is passed in the construction of an Enum, default is used instead
-    
-    def __call__(cls, value, default=0):
-        try:    value = value.value # assume Enum ...
-        except: pass
-        try:    value = int(value)
-        except: value = -1
-
-        if value < 0: value = default.value if isinstance(default, Enum) else default 
-        
-        value = min(value, max([t.value for t in cls]))
-        return super().__call__(value)
-
-
-        
-    
-class Verbosity(Enum, metaclass = __metaverbosity__):
-    default = -1
-    verbose = 0
-    limited = 1
-    minimal = 2  
-    silent  = 3  
-
-
-BASEPATH    = Path("/tmp/ramdisk/") 
-# NB: CustomTestCase.setUpClass initialiseert environment
 
 
 class CustomTestCase(unittest.TestCase):
 
-    VERBOSITY       = Verbosity.limited 
     currentTest     = "(unknown)"
     skippingReason  = None
     warnings        = []
@@ -110,10 +79,6 @@ class CustomTestCase(unittest.TestCase):
         
     # === other: =====
     def nyi(self):
-        # curframe = inspect.currentframe()
-        # calframe = inspect.getouterframes(curframe, 2)
-        # # self.addWarning(f"test not yet implemented: '{calframe[1][3]}'", stacklevel=2, category=Informing)        
-        # warnings.warn(f"test not yet implemented: '{calframe[1][3]}'", stacklevel=2, category=Informing)        
         warnings.warn("test not yet implemented'", stacklevel=2) #, category=Informing)        
 
 

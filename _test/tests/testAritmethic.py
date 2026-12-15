@@ -1,12 +1,9 @@
-from engine.calculator import HP11C
-from _testBasics import TestMaker
-
-
-from _testCase import CustomTestCase
-from engine.calculatorFunction.arithmeticFunction import ArithmeticFunction
 from engine import *
 
-class TestArithmeticFunction(CustomTestCase):
+from tests._calculatorTest import CalculatorTestcase
+
+
+class TestArithmeticFunction(CalculatorTestcase):
         
     @classmethod
     def setUpClass(cls):
@@ -14,9 +11,7 @@ class TestArithmeticFunction(CustomTestCase):
         
     def setUp(self):
         super().setUp()
-        self.calculator = HP11C()
-        for x in (1.25, 2.5, 5, 10):
-            self.calculator.enter(x)
+        self.calculator = super().calculator(10, 5, 2.5, 1.25)
  
 
     def test_CF_deltaPercent(self):

@@ -28,7 +28,7 @@ class CalculatorState:
         self.calculator = calculator
         self.formatter  = NumberFormat(size = DISPLAY_SIZE)
         self.calculator.setState(self)
-
+        
 
     def __str__(self):
         return self.label

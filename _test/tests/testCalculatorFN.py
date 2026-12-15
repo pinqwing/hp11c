@@ -1,9 +1,7 @@
-from engine.calculator import HP11C
 from engine import *
-
-from _testBasics import TestMaker
-from _testCase import CustomTestCase
 from engine.states import NormalInput, EnterExponent
+
+from tests._calculatorTest import CalculatorTestcase
 
 
 testdata = {
@@ -19,20 +17,13 @@ testdata = {
                 }
         
 
-class TestCalculatorFunctionBased(CustomTestCase):
+class TestCalculatorFunctionBased(CalculatorTestcase):
         
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         
         
-    def calculator(self, x=0, y=0, z=0, t=0):
-        calculator = HP11C()
-        for x in (t, z, y, x):
-            calculator.enter(x)
-        return calculator
-
-
     def test_angularMode(self):
         pi4 = math.pi/4
         clc = self.calculator()
@@ -189,7 +180,78 @@ class TestCalculatorFunctionBased(CustomTestCase):
         clc.execute(CF_showMantissa)
         self.assertEqual(clc.primaryDisplay(), " 1234567000")
         self.assertEqual(clc.primaryDisplay(), " 1 234.5670")
+
+
+    def _checkRegisters(self, clc, x, y, z, t):
+        self.assertEqual([x, y, z, t], list(clc), "expected stack differs from realized stack")
+
+
+    def test_stackLifting(self):
+        class CF(CalculatorFunction):
+            pass
+
+        class Null(CF):
+            argCount = 0
+            @classmethod
+            def __exec__(cls, this): return
+             
+            
+        class Plus(CF):                
+            argCount = 2
+            @classmethod
+            def __exec__(cls, this, x, y): return x + y
+             
+             
+        class TwoResults(CF):
+            argCount = 1
+            @classmethod
+            def __exec__(cls, this, x):  return 1, 2, 3
+            
         
+        clc = self.calculator(4, 3, 2, 1)
+        self._checkRegisters(clc, 4.0, 3.0, 2.0, 1.0)
+        clc.execute(Plus)
+        self._checkRegisters(clc, 7.0, 2.0, 1.0, 1.0)
+        
+        clc = self.calculator(4, 3, 2, 1)
+        self._checkRegisters(clc, 4.0, 3.0, 2.0, 1.0)
+        clc.execute(Null)
+        self._checkRegisters(clc, 4.0, 3.0, 2.0, 1.0)
+        
+        clc = self.calculator(4, 3, 2, 1)
+        self._checkRegisters(clc, 4.0, 3.0, 2.0, 1.0)
+        clc.execute(TwoResults)
+        self._checkRegisters(clc, 1.0, 2.0, 3.0, 3.0)
+        
+        
+            
+    def test_argCounts(self):
+        class CF(CalculatorFunction):
+            pass
+
+        class Null(CF):
+            argCount = 0
+            @classmethod
+            def __exec__(cls, this): return
+             
+            
+        class TwoResults(CF):
+            argCount = 1
+            @classmethod
+            def __exec__(cls, this, x):  return 1, 2, 3
+            
+        
+        clc = self.calculator(4, 3, 2, 1)
+        clc.execute(Null)
+        with self.assertRaises(TypeError):
+            Null.argCount = 2
+            clc.execute(Null)
+        
+        clc = self.calculator(4, 3, 2, 1)
+        clc.execute(TwoResults)
+        with self.assertRaises(TypeError):
+            TwoResults.argCount = 0
+            clc.execute(TwoResults)
         
         
         

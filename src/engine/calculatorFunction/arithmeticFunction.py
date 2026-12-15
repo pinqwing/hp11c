@@ -7,21 +7,10 @@ from engine.const import Number, ShiftMode
 
 class ArithmeticFunction(CalculatorFunction):
     argCount        = -1
-    returnMode      = ShiftMode.plain
+    # returnMode      = ShiftMode.plain
     fn              = lambda *args: 0.0
     affectsLastX    = True
     
-    @classmethod
-    def __exec__(cls, this):
-        assert cls.argCount >= 0, f"undefined argCount in class {cls}"
-        args   = tuple(reversed(list(this)[:cls.argCount]))
-        newX   = cls.fn(*args)
-        if cls.argCount <= 1:
-            this.setX(newX)
-        else:
-            this.joinXY(newX)
-        
-
     @classmethod
     def check(cls):
         super().check()
@@ -31,12 +20,25 @@ class ArithmeticFunction(CalculatorFunction):
 
 class GenerativeFunction(ArithmeticFunction):    
     argCount = 0
+    @classmethod
+    def __exec__(cls, this):
+        return cls.fn()
+    
     
 class UnaryFunction(ArithmeticFunction):    
     argCount = 1
+    @classmethod
+    def __exec__(cls, this, x):
+        return cls.fn(x)
+    
     
 class BinaryFunction(ArithmeticFunction):   
     argCount = 2
+    @classmethod
+    def __exec__(cls, this, x, y):
+        return cls.fn(y, x) # yes, reverse order
+    
+    
 
 
 decimalHours = lambda x: sum([f * h for f, h in zip((1./0.6, 1.0), math.modf(x))]) 

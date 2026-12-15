@@ -1,22 +1,14 @@
 from engine.calculator import HP11C
 from engine import *
 
-from _testBasics import TestMaker, testClass
-from _testCase import CustomTestCase
+from tests._calculatorTest import CalculatorTestcase
 
 ALPHA = 30
 argX  = 0.5
 
-class TestGoniometricFunction(CustomTestCase):
+class TestGoniometricFunction(CalculatorTestcase):
         
-    def __init__(self, *args):
-        super().__init__(*args)
-        
-        
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        
+
     def setUp(self):
         super().setUp()
         self.calculator = HP11C()
@@ -151,4 +143,4 @@ class TestGoniometricFunction(CustomTestCase):
         
 if __name__ == '__main__':
     from _testBasics import testUnit    
-    testClass(TestGoniometricFunction)
+    testUnit()
