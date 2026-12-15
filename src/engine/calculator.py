@@ -8,6 +8,7 @@ from engine.calculatorFunction import CF_switchOn, ShiftKey
 from engine.numberFormat import DisplayMode
 from engine.states import Ready, DISPLAY_SIZE
 import string
+import numbers
 
 
 
@@ -52,7 +53,15 @@ class HP11C(Stack):
             self.setShiftMode(ShiftMode.plain) # shift lasts but a single key
         self.state.handleFunction(function)
         
-
+        
+    def executeSequence(self, functions):
+        for function in functions:
+            if isinstance(function, numbers.Number):
+                self.enter(function)
+            else:
+                self.execute(function)
+            
+            
     def setAngularMode(self, mode: AngularMode):
         self.angularMode = mode
     

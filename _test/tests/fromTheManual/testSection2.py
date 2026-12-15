@@ -109,6 +109,76 @@ class TestManualSection2(CustomTestCase):
         self._validateStack(clc, 4.4329, 7.9756, 0, 0)
         
         
+    def test_page_34(self):
+        clc = self.calculator(12.9, 287)
+        self._validateStack(clc, 12.9, 287.0, 0, 0)
+        clc.execute(CF_operatorDiv)
+        self._validateStack(clc, 22.2481, 0, 0, 0)
+        clc.execute(CF_lastX)
+        self._validateStack(clc, 12.9, 22.2481, 0, 0)
+        clc.execute(CF_operatorMul)
+        self._validateStack(clc, 287.0, 0, 0, 0)
+        clc.enter(13.9)
+        clc.execute(CF_operatorDiv)
+        self._validateStack(clc, 20.6475, 0, 0, 0)
+
+
+    def test_page_35(self):
+        clc = self.calculator(1.15)
+        clc.enter()
+        clc.enter()
+        clc.enter()
+        self._validateStack(clc, 1.15, 1.15, 1.15, 1.15)
+        
+        clc.enter(1000)
+        clc.execute(CF_operatorMul)
+        self._validateStack(clc, 1150, 1.15, 1.15, 1.15)
+        clc.execute(CF_operatorMul)
+        self._validateStack(clc, 1322.5, 1.15, 1.15, 1.15)
+        clc.execute(CF_operatorMul)
+        self._validateStack(clc, 1520.8750, 1.15, 1.15, 1.15)
+        clc.execute(CF_operatorMul)
+        self._validateStack(clc, 1749.0063, 1.15, 1.15, 1.15, places = 3)
+        clc.execute(CF_operatorMul)
+        self._validateStack(clc, 2011.3572, 1.15, 1.15, 1.15)
+        
+        
+    def test_page_38(self):
+        clc = self.calculator()
+        clc.executeSequence([123, CF_storeValue, CF_number_4])
+        clc.executeSequence([678, CF_storeValue, CF_decimalPoint, CF_number_7])
+
+        clc.executeSequence([CF_recallValue, CF_number_4])
+        self._validateStack(clc, 123, 678, 123, 0)
+        
+        clc.executeSequence([CF_recallValue, CF_decimalPoint, CF_number_7])
+        self._validateStack(clc, 678, 123, 678, 123)
+        
+        
+    def test_page_40(self):
+        clc = self.calculator(18)
+        clc.executeSequence([CF_storeValue, CF_number_0])
+        clc.executeSequence([3, CF_storeValue, CF_operatorDiv, CF_number_0])
+        clc.executeSequence([4, CF_storeValue, CF_operatorMul, CF_number_0])
+        clc.executeSequence([CF_recallValue, CF_number_0])
+        self.assertEqual(clc.x, 24.0)
+        clc.executeSequence([CF_storeValue, CF_operatorPlus, CF_number_0])
+        clc.executeSequence([CF_recallValue, CF_number_0])
+        self.assertEqual(clc.x, 48.0)
+        clc.executeSequence([40, CF_storeValue, CF_operatorMin, CF_number_0])
+        clc.executeSequence([CF_recallValue, CF_number_0])
+        self.assertEqual(clc.x, 8.0)
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         
         
         
