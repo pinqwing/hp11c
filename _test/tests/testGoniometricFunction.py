@@ -60,7 +60,7 @@ class TestGoniometricFunction(CalculatorTestcase):
 
     def test_CF_convertToDegrees(self):
         expVal = 45.00
-        x, y     = math.pi/4, 0
+        x, y   = math.pi/4, 0
         self.calculator.setY(y)
         self.calculator.setX(x)
         self.calculator.execute(CF_convertToDegrees)
@@ -68,7 +68,7 @@ class TestGoniometricFunction(CalculatorTestcase):
             
 
     def test_CF_convertToRadians(self):
-        expVal = math.pi/4.
+        expVal = math.pi/4
         x      = 45
         self.calculator.setX(x)
         self.calculator.execute(CF_convertToRadians)

@@ -120,7 +120,7 @@ class HP11cUI(QWebEngineView):
         if keyboardEvent.get("key", "") == "?":
             self.toggleDebugger()
         else:
-            return self._processCommand(self.calculator.inputByKey, **keyboardEvent)
+            return self._processCommand(self.calculator.inputByShortcutKey, **keyboardEvent)
 
         
     def toggleDebugger(self):

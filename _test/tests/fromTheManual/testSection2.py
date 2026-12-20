@@ -1,85 +1,64 @@
-from engine.calculator import HP11C, ErrorCondition
 from engine import *
-
-from _testCase import CustomTestCase
+from tests._calculatorTest import CalculatorTestcase
         
 
-class TestManualSection2(CustomTestCase):
+class TestManualSection2(CalculatorTestcase):
         
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        
-        
-    def calculator(self, x=0, y=0, z=0, t=0):
-        calculator = HP11C()
-        for x in (t, z, y, x):
-            calculator.enter(x)
-        return calculator
-    
-
-    def _validateStack(self, clc, x, y, z, t, places = 4):
-        self.assertAlmostEqual(clc.x, x, places, f'x ({clc})')
-        self.assertAlmostEqual(clc.y, y, places, f'y ({clc})')
-        self.assertAlmostEqual(clc.z, z, places, f'z ({clc})')
-        self.assertAlmostEqual(clc.t, t, places, f't ({clc})')
-    
-    
     def test_page_26(self):
         clc = self.calculator(0,0,0,0)
-        self._validateStack(clc, 0, 0, 0, 0)
+        self._checkRegisters(clc, 0, 0, 0, 0)
 
 
     def test_page_27(self):
         clc = self.calculator()
         clc.enterSequence(1, 2, 3, 4)
-        self._validateStack(clc, 4, 3, 2, 1)
+        self._checkRegisters(clc, 4, 3, 2, 1)
         
         clc.enter(789)
-        self._validateStack(clc, 789, 4, 3, 2)
+        self._checkRegisters(clc, 789, 4, 3, 2)
         
         clc.enterSequence(1, 2, 3, 4)
         clc.execute(CF_squareRoot)
-        self._validateStack(clc, 2, 3, 2, 1)
+        self._checkRegisters(clc, 2, 3, 2, 1)
         
         clc.enterSequence(9, 8, 7, 6)
-        self._validateStack(clc, 6, 7, 8, 9)
+        self._checkRegisters(clc, 6, 7, 8, 9)
         clc.execute(CF_number_1)       
-        self._validateStack(clc, 1, 6, 7, 8)
+        self._checkRegisters(clc, 1, 6, 7, 8)
         clc.execute(CF_enter)        
-        self._validateStack(clc, 1, 1, 6, 7)
+        self._checkRegisters(clc, 1, 1, 6, 7)
         clc.execute(CF_number_2)       
-        self._validateStack(clc, 2, 1, 1, 6) # NB: the sequence schematized at the bottom of  
+        self._checkRegisters(clc, 2, 1, 1, 6) # NB: the sequence schematized at the bottom of  
         clc.execute(CF_enter)                #     page 27 does NOT conform the behaviour of  
-        self._validateStack(clc, 2, 2, 1, 1) #     the physical device!
+        self._checkRegisters(clc, 2, 2, 1, 1) #     the physical device!
         
         
     def test_page_28(self):
         clc = self.calculator()
         
         clc.enterSequence(6, 1, 2, 2)
-        self._validateStack(clc, 2, 2, 1, 6)
+        self._checkRegisters(clc, 2, 2, 1, 6)
         clc.execute(CF_number_3)       
-        self._validateStack(clc, 3, 2, 2, 1) # NB: the sequence schematized at the top of page 28   
+        self._checkRegisters(clc, 3, 2, 2, 1) # NB: the sequence schematized at the top of page 28   
         clc.execute(CF_enter)                #     does NOT conform the behaviour of the physical   
-        self._validateStack(clc, 3, 3, 2, 2) #     device!
+        self._checkRegisters(clc, 3, 3, 2, 2) #     device!
         clc.execute(CF_number_4)       
-        self._validateStack(clc, 4, 3, 3, 2)
+        self._checkRegisters(clc, 4, 3, 3, 2)
         
         clc.enterSequence(1, 2, 3, 4)
         clc.execute(CF_rollStackDown)       
-        self._validateStack(clc, 3, 2, 1, 4)
+        self._checkRegisters(clc, 3, 2, 1, 4)
         clc.execute(CF_rollStackUp)       
-        self._validateStack(clc, 4, 3, 2, 1)
+        self._checkRegisters(clc, 4, 3, 2, 1)
         clc.execute(CF_swap_x_y)       
-        self._validateStack(clc, 3, 4, 2, 1)
+        self._checkRegisters(clc, 3, 4, 2, 1)
         
         clc.enterSequence(0, 0, 0, 4)
         clc.execute(CF_square)
         self.assertEqual(clc._lastX, 4)       
-        self._validateStack(clc, 16, 0, 0, 0)
+        self._checkRegisters(clc, 16, 0, 0, 0)
         clc.execute(CF_lastX)       
-        self._validateStack(clc, 4, 16, 0, 0)
+        self._checkRegisters(clc, 4, 16, 0, 0)
         
     
     def test_page_29(self):
@@ -87,40 +66,40 @@ class TestManualSection2(CustomTestCase):
         
         clc.execute(CF_number_4)
         clc.execute(CF_squareRoot)
-        self._validateStack(clc, 2, 0, 0, 0)
+        self._checkRegisters(clc, 2, 0, 0, 0)
         clc.execute(CF_number_5)
-        self._validateStack(clc, 5, 2, 0, 0)
+        self._checkRegisters(clc, 5, 2, 0, 0)
         clc.execute(CF_operatorPlus)
-        self._validateStack(clc, 7, 0, 0, 0)
+        self._checkRegisters(clc, 7, 0, 0, 0)
 
         
     def test_page_33(self):
         clc = self.calculator(0.175, 45.575)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 7.9756, 0, 0, 0)
+        self._checkRegisters(clc, 7.9756, 0, 0, 0)
         self.assertEqual(clc._lastX, 0.1750)
         clc.enter(25.331)
-        self._validateStack(clc, 25.331, 7.9756, 0, 0)
+        self._checkRegisters(clc, 25.331, 7.9756, 0, 0)
         self.assertEqual(clc._lastX, 0.1750)
         clc.execute(CF_lastX)
-        self._validateStack(clc, 0.1750, 25.331, 7.9756, 0)
+        self._checkRegisters(clc, 0.1750, 25.331, 7.9756, 0)
         self.assertEqual(clc._lastX, 0.1750)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 4.4329, 7.9756, 0, 0)
+        self._checkRegisters(clc, 4.4329, 7.9756, 0, 0)
         
         
     def test_page_34(self):
         clc = self.calculator(12.9, 287)
-        self._validateStack(clc, 12.9, 287.0, 0, 0)
+        self._checkRegisters(clc, 12.9, 287.0, 0, 0)
         clc.execute(CF_operatorDiv)
-        self._validateStack(clc, 22.2481, 0, 0, 0)
+        self._checkRegisters(clc, 22.2481, 0, 0, 0)
         clc.execute(CF_lastX)
-        self._validateStack(clc, 12.9, 22.2481, 0, 0)
+        self._checkRegisters(clc, 12.9, 22.2481, 0, 0)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 287.0, 0, 0, 0)
+        self._checkRegisters(clc, 287.0, 0, 0, 0)
         clc.enter(13.9)
         clc.execute(CF_operatorDiv)
-        self._validateStack(clc, 20.6475, 0, 0, 0)
+        self._checkRegisters(clc, 20.6475, 0, 0, 0)
 
 
     def test_page_35(self):
@@ -128,19 +107,19 @@ class TestManualSection2(CustomTestCase):
         clc.enter()
         clc.enter()
         clc.enter()
-        self._validateStack(clc, 1.15, 1.15, 1.15, 1.15)
+        self._checkRegisters(clc, 1.15, 1.15, 1.15, 1.15)
         
         clc.enter(1000)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 1150, 1.15, 1.15, 1.15)
+        self._checkRegisters(clc, 1150, 1.15, 1.15, 1.15)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 1322.5, 1.15, 1.15, 1.15)
+        self._checkRegisters(clc, 1322.5, 1.15, 1.15, 1.15)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 1520.8750, 1.15, 1.15, 1.15)
+        self._checkRegisters(clc, 1520.8750, 1.15, 1.15, 1.15)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 1749.0063, 1.15, 1.15, 1.15, places = 3)
+        self._checkRegisters(clc, 1749.0063, 1.15, 1.15, 1.15, places = 3)
         clc.execute(CF_operatorMul)
-        self._validateStack(clc, 2011.3572, 1.15, 1.15, 1.15)
+        self._checkRegisters(clc, 2011.3572, 1.15, 1.15, 1.15)
         
         
     def test_page_38(self):
@@ -149,10 +128,10 @@ class TestManualSection2(CustomTestCase):
         clc.executeSequence([678, CF_storeValue, CF_decimalPoint, CF_number_7])
 
         clc.executeSequence([CF_recallValue, CF_number_4])
-        self._validateStack(clc, 123, 678, 123, 0)
+        self._checkRegisters(clc, 123, 678, 123, 0)
         
         clc.executeSequence([CF_recallValue, CF_decimalPoint, CF_number_7])
-        self._validateStack(clc, 678, 123, 678, 123)
+        self._checkRegisters(clc, 678, 123, 678, 123)
         
         
     def test_page_40(self):

@@ -1,8 +1,9 @@
-import math
-from engine.const import AngularMode, ShiftMode
+from engine import math
+from engine.const import AngularMode, ShiftMode, Number
 from engine.calculatorFunction import CalculatorFunction
 import cmath
 from engine.calculatorFunction.arithmeticFunction import UnaryFunction
+from engine.conversions import radToDeg, degToRad
 
 
 class CF_convertToDegrees(UnaryFunction):
@@ -10,7 +11,7 @@ class CF_convertToDegrees(UnaryFunction):
     "→DEG"
     @classmethod
     def __exec__(cls, this, radians):
-        return AngularMode.degrees.fromRadians(radians)  # @UndefinedVariable
+        return radToDeg(radians)  
 
 
 class CF_convertToRadians(UnaryFunction):
@@ -18,7 +19,7 @@ class CF_convertToRadians(UnaryFunction):
     "→RAD"
     @classmethod
     def __exec__(cls, this, degrees):
-        return AngularMode.degrees.toRadians(degrees)  # @UndefinedVariable
+        return degToRad(degrees)  
     
 
 
@@ -45,9 +46,9 @@ CF_tanh         = GoniometricFunction.spawn("tanh",         caption = "TANH",   
         
 class GoniometricFunctionArc(GoniometricFunction):
     @classmethod
-    def __exec__(cls, this, x):
-        radians = cls.fn(x)
-        return this.fromRadians(radians)
+    def __exec__(cls, this, radX):
+        radians = cls.fn(radX)
+        return this.fromRadians(Number(radians)) # convert back top current angular mode
     
 CF_arcCosinus   = GoniometricFunctionArc.spawn("arcCosinus",   caption = "COS^-1",  fn = math.acos)
 CF_arcSinus     = GoniometricFunctionArc.spawn("arcSinus",     caption = "SIN^-1",  fn = math.asin)
@@ -74,7 +75,8 @@ class CF_convertToCartesian(CalculatorFunction):
     '→R'
     @classmethod
     def __exec__(cls, this):
-        z = this.x * cmath.exp(1j * this.toRadians(this.y)) 
+        x, y = float(this.x), float(this.y)
+        z    = x * cmath.exp(1j * float(this.toRadians(y))) 
         this.setX(z.real)
         this.setY(z.imag)
         

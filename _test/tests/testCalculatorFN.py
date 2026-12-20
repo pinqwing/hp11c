@@ -1,5 +1,5 @@
 from engine import *
-from engine.states import NormalInput, EnterExponent
+from engine.states import NormalInput, EnterExponent, StoreMemory, Ready
 
 from tests._calculatorTest import CalculatorTestcase
 
@@ -25,15 +25,16 @@ class TestCalculatorFunctionBased(CalculatorTestcase):
         
         
     def test_angularMode(self):
+        A45 = Number(45)
         pi4 = math.pi/4
         clc = self.calculator()
         clc.execute(CF_angleModeDegrees)
-        self.assertAlmostEqual(clc.fromRadians(pi4), 45.)
-        self.assertAlmostEqual(clc.toRadians(45.), pi4)
+        self.assertAlmostEqual(clc.fromRadians(pi4), A45)
+        self.assertAlmostEqual(clc.toRadians(A45), pi4)
         
         clc.execute(CF_angleModeRadians)
         self.assertAlmostEqual(clc.fromRadians(pi4), pi4)
-        self.assertNotEqual(clc.toRadians(45.), math.pi/4)
+        self.assertNotEqual(clc.toRadians(A45), math.pi/4)
         
         
     def test_displayModes(self):
@@ -104,6 +105,24 @@ class TestCalculatorFunctionBased(CalculatorTestcase):
         
             self.assertEqual(clc.x, tst)
             
+        
+    def test_setRandomSeed(self):
+        clc = self.calculator()
+        clc.enter(0.12345)
+        clc.execute(CF_storeValue)
+        self.assertIsInstance(clc.state, StoreMemory)
+        clc.execute(CF_shiftF)
+        self.assertIsInstance(clc.state, StoreMemory)
+        clc.execute(CF_randomNumber)
+        self.assertIsInstance(clc.state, Ready)
+
+        clc.execute(CF_randomNumber)
+        t = clc.x
+        clc.execute(CF_randomNumber)
+        self.assertNotEqual(t, clc.x)
+        clc.executeSequence([0.12345, CF_storeValue, CF_shiftF, CF_randomNumber, CF_randomNumber])
+        self.assertEqual(t, clc.x)
+        
         
     def test_memoryOperations(self):
         clc = self.calculator()

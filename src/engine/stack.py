@@ -117,7 +117,7 @@ class MemoryError(KeyError): pass
 
 class Memory():
     def __init__(self, size = 100):
-        self.__items__ = {i: 0.000 for i in range(size)}
+        self.__items__ = {i: Number(0.000) for i in range(size)}
         # self.setIntention(ShiftMode.none)
         
 
@@ -137,7 +137,7 @@ class Memory():
             
     def clear(self):
         for k in self.__items__:
-            self.__items__[k] = 0.000
+            self.__items__[k] = Number(0.000)
     
     
     def recall(self):
@@ -147,7 +147,6 @@ class Memory():
             
     
     def store(self, index, x, operator = '='):
-        t = self[index]
         match operator:
             case '=':       self[index]  = x
             case '+':       self[index] += x
@@ -157,3 +156,8 @@ class Memory():
             
         # print(f"reg[{index}] {t} --> {self[index]}")
     
+    
+    
+    
+    
+    #

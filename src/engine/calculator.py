@@ -1,14 +1,15 @@
-from engine.stack import Stack, Memory, MemoryError
+import string
+import numbers
 
+from engine.stack import Stack, Memory, MemoryError
 from engine import AngularMode
 from engine.buttonFunction import ButtonFunctions
 from engine.calculatorFunction.statisticalFunctions import StatisticalError
-from engine.const import ShiftMode, DisplayLabel
+from engine.const import ShiftMode, DisplayLabel, Number
 from engine.calculatorFunction import CF_switchOn, ShiftKey
 from engine.numberFormat import DisplayMode
 from engine.states import Ready, DISPLAY_SIZE
-import string
-import numbers
+import random
 
 
 
@@ -58,6 +59,8 @@ class HP11C(Stack):
         for function in functions:
             if isinstance(function, numbers.Number):
                 self.enter(function)
+            elif isinstance(function, str):
+                self.inputByTag(function)
             else:
                 self.execute(function)
             
@@ -81,6 +84,10 @@ class HP11C(Stack):
         self.memory.operator = operator
 
 
+    def setRandomSeed(self):
+        random.seed(round(10000000000*self.x))
+        
+
     def setState(self, state):
         self.state = state
         state.formatter.setFormat(self.displayFormat)
@@ -91,16 +98,18 @@ class HP11C(Stack):
         
         
     def toRadians(self, value):
+        # interpret <value> in current angular mode, return radians
         return self.angularMode.toRadians(value)
             
             
     def fromRadians(self, value):
+        # interpret <value> in radians, return current angular mode 
         return self.angularMode.fromRadians(value)
      
      
     def store(self, index, value = None, operator = '='):
         if value is None: value = self.x
-        self.memory.store(index, value, operator)
+        self.memory.store(index, Number(value), operator)
         
         
     def recall(self, index):
@@ -113,7 +122,7 @@ class HP11C(Stack):
 
     def clearSigma(self):
         for i in range(6):
-            self.memory[i] = 0.0
+            self.memory[i] = Number(0.0)
         self.clearStack()
         
 
@@ -134,7 +143,7 @@ class HP11C(Stack):
         
         elif self.prefixed: # show mantisse
             self.prefixed = False
-            s = [c for c in str(self.x) if c in string.digits]
+            s = [c for c in str(self.x) if c in string.digits][:DISPLAY_SIZE-1]
             s+= ['0'] * max(0, DISPLAY_SIZE -1 - len(s))
             return " " + "".join(s)
         
@@ -183,8 +192,8 @@ class HP11C(Stack):
         self._processButton(button)
     
     
-    def inputByKey(self, key, code, shiftKey, ctrlKey, altKey):
-        button = self.buttons.fromKey(key)
+    def inputByShortcutKey(self, key, code, shiftKey, ctrlKey, altKey):
+        button = self.buttons.fromShortcut(key)
         if button is not None:
             if shiftKey: self.setShiftMode(ShiftMode.fMode)
             if altKey:   self.setShiftMode(ShiftMode.gMode)

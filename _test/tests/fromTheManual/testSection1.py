@@ -1,23 +1,10 @@
-from engine.calculator import HP11C, ErrorCondition
 from engine import *
-
-from _testCase import CustomTestCase
+from engine.calculator import ErrorCondition
+from tests._calculatorTest import CalculatorTestcase
         
 
-class TestManualSection1(CustomTestCase):
+class TestManualSection1(CalculatorTestcase):
         
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        
-        
-    def calculator(self, x=0, y=0, z=0, t=0):
-        calculator = HP11C()
-        for x in (t, z, y, x):
-            calculator.enter(x)
-        return calculator
-    
-    
     def test_page_17(self):
         clc = self.calculator(12345)
         self.assertEqual(clc.x, 12345)
@@ -72,24 +59,25 @@ class TestManualSection1(CustomTestCase):
         
         
     def test_page_21(self):
+        t = Number(3.141592)
         clc = self.calculator()
         clc.inputByTag("f")
         clc.inputByTag("chs")
-        self.assertAlmostEqual(clc.x, 3.141592, 5)
+        self.assertAlmostEqual(clc.x, t, 5)
         clc.inputByTag("chs")
-        self.assertAlmostEqual(clc.x, -3.141592, 5)
+        self.assertAlmostEqual(clc.x, -t, 5)
         clc.inputByTag("g")
         clc.inputByTag("chs")
-        self.assertAlmostEqual(clc.x, 3.141592, 5)
+        self.assertAlmostEqual(clc.x, t, 5)
         
         clc.execute(CF_clearStatistics)
         key = 'n'
-        clc.inputByKey(key, None, shiftKey = True, ctrlKey = False, altKey = False)
-        self.assertAlmostEqual(clc.x, 3.141592, 5)
-        clc.inputByKey(key, None, shiftKey = False, ctrlKey = False, altKey = False)
-        self.assertAlmostEqual(clc.x, -3.141592, 5)
-        clc.inputByKey(key, None, shiftKey = False, ctrlKey = False, altKey = True)
-        self.assertAlmostEqual(clc.x, 3.141592, 5)
+        clc.inputByShortcutKey(key, None, shiftKey = True, ctrlKey = False, altKey = False)
+        self.assertAlmostEqual(clc.x, t, 5)
+        clc.inputByShortcutKey(key, None, shiftKey = False, ctrlKey = False, altKey = False)
+        self.assertAlmostEqual(clc.x, -t, 5)
+        clc.inputByShortcutKey(key, None, shiftKey = False, ctrlKey = False, altKey = True)
+        self.assertAlmostEqual(clc.x, t, 5)
 
     
     
@@ -98,7 +86,7 @@ class TestManualSection1(CustomTestCase):
             clc.enter(op1)
             clc.enter(op2)
             clc.execute(operator)
-            self.assertAlmostEqual(clc.x, outcome, 4)
+            self.assertAlmostEqual(clc.x, Number(outcome), 4)
             
         clc = self.calculator()
             
@@ -134,7 +122,7 @@ class TestManualSection1(CustomTestCase):
             
         def test(op1, operator, op2, outcome):
             calc(op1, operator, op2)
-            self.assertAlmostEqual(clc.x, outcome, 4)
+            self.assertAlmostEqual(clc.x, Number(outcome), 4)
             
         clc = self.calculator()
         test((16, mul, 38), min, (13, mul, 11), 465)
@@ -147,7 +135,7 @@ class TestManualSection1(CustomTestCase):
         clc.execute(sqt)
         clc.enter(0.05)
         clc.execute(div)
-        self.assertAlmostEqual(clc.x, 60.0300, 4)
+        self.assertAlmostEqual(clc.x, Number(60.0300), 4)
         
 if __name__ == '__main__':
     from _testBasics import testUnit    

@@ -166,11 +166,11 @@ class ButtonFunctions(dict):
                    
                      
     def _assignShortcutKeys(self):
-        self.keys = {}
+        self.shortcuts = {}
         for bf, tag, x, y in self._iterFunctions():
             key             = KBD_EVTS[y-1][x-1].lower()
-            assert key not in self.keys
-            self.keys[key]  = bf
+            assert key not in self.shortcuts
+            self.shortcuts[key]  = bf
             self[tag].key   = key 
             
             
@@ -180,8 +180,8 @@ class ButtonFunctions(dict):
             bf.name  = tag
         
         
-    def fromKey(self, key):
-        return self.keys.get(key.lower())
+    def fromShortcut(self, key):
+        return self.shortcuts.get(key.lower())
     
     
     def help(self):

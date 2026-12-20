@@ -1,5 +1,5 @@
-import math 
 from enum import Enum
+from engine import math
 from engine.const import Number
 import string
 
@@ -46,7 +46,7 @@ class NumberFormat:
 
     def _asFixed(self, x: Number, precision):
         if abs(x) < 1E10: 
-            number = f"{x: _.{precision}f}" 
+            number = f"{x: #_.{precision}f}" 
             # lengte moeilijk te bepalen door interpunctie
             count = 0
             for i, c in enumerate(number):
@@ -60,7 +60,7 @@ class NumberFormat:
 
 
     def _asScientific(self, x: Number, precision):
-        precision   = min(precision, self.size - 4)
+        precision   = min(precision, self.size - 5)
         mantisse, exponent = f"{x: .{precision}e}".split('e')
         exponent    = f"{int(exponent): 03d}"
         return self._reformat(mantisse, exponent)
@@ -74,7 +74,7 @@ class NumberFormat:
         exponent   -= dec
         precision  -= dec 
         exponent    = f"{int(exponent): 03d}"
-        mantisse    = f"{float(digits) * (10**dec): .{max(0, precision)}f}"
+        mantisse    = f"{float(digits) * (10**dec): #.{max(0, precision)}f}"
         return self._reformat(mantisse, exponent)
 
 

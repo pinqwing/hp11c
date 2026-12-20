@@ -1,3 +1,4 @@
+import engine.typedMath as math
 from engine.const                import *
 from engine.calculatorFunction   import *
 from engine.calculatorFunction.arithmeticFunction   import *
@@ -7,7 +8,6 @@ from engine.calculatorFunction.stackFunction        import *
 from engine.calculatorFunction.statisticalFunctions import *
 from engine.calculatorFunction   import *
 from engine.numberFormat         import DisplayMode
-
 
     
     

@@ -1,6 +1,6 @@
 import inspect
-import math
 import re
+from engine import math
 from engine.const import AngularMode, ShiftMode
 from engine.numberFormat import DisplayMode
 
@@ -276,3 +276,5 @@ if __name__ == '__main__':
                 
     reportSubclasses(CalculatorFunction.subclassesWithoutExec(), "missing __exec__()")
     reportSubclasses(CalculatorFunction.subclassesWithWrongParamCount(), "__exec__() parameter mistmatch")
+
+

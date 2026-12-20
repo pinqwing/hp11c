@@ -2,9 +2,11 @@ import inspect
 from engine.numberFormat import NumberFormat, EnterExponentFormat, DisplayMode
 from engine.calculatorFunction import (CF_enterExponent, CF_decimalPoint,
     CF_storeValue, CF_recallValue, CF_notationModeFix, CF_notationModeEng, CF_notationModeSci,
-    CF_backarrow)
+    CF_backarrow, CF_shiftF)
 from engine.calculatorFunction.arithmeticFunction import (CF_changeSign,
-    CF_operatorPlus, CF_operatorMin, CF_operatorMul, CF_operatorDiv)
+    CF_operatorPlus, CF_operatorMin, CF_operatorMul, CF_operatorDiv,
+    CF_randomNumber)
+from engine.const import ShiftMode
 
 
 DISPLAY_SIZE = 11
@@ -237,6 +239,12 @@ class StoreMemory(_MemoryState):
             self.operator = function.getCaption()
             self.label = f"sto{self.operator}"
 
+        elif function == CF_shiftF:
+            self.calculator.setShiftMode(ShiftMode.fMode)
+            
+        elif function == CF_randomNumber:
+            self.calculator.setRandomSeed()
+            self.changeState(Ready)
         else:
             super().handleFunction(function)
 

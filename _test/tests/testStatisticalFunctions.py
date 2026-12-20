@@ -3,6 +3,7 @@ from engine.calculatorFunction.statisticalFunctions import CF_statisticsAdd,\
     CF_statisticsSubtract, CF_average, CF_standardDeviation, CF_linearRegression,\
     CF_linearEstimateAndCoC, StatisticalError
 from tests._calculatorTest import CalculatorTestcase
+from engine.const import Number
 
 
 class TestStatisticalFunctions(CalculatorTestcase):
@@ -36,13 +37,14 @@ class TestStatisticalFunctions(CalculatorTestcase):
     def calculator(self, data = []):
         clc = super().calculator()
         for i, t in enumerate(data):
-            clc.memory[i] = t
+            clc.memory[i] = Number(t)
         return clc
     
         
     def test_singleStep(self):
         clc = self.calculator()
-        x, y = self.data[0]
+        x   = Number(self.data[0][0])
+        y   = Number(self.data[0][1])
         clc.enter(y)
         clc.enter(x)
         clc.execute(CF_statisticsAdd)
