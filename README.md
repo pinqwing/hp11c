@@ -18,6 +18,8 @@ Therefore I decided to recreate it in Python so I can run it on my computer.
 * f-PREFIX does not hold when the key continues to be pressed
 * no low-battery indicator
 * keyboard shortcuts for all keys; use shift+key for f shifted functions and alt+key for g-shifted functions.
+* EEx _will_ operate with a number having more than seven integer digits or a decimal number having more than five zeros
+preceding the first significant digit. However, the display may temporarily overflow.
 
 The original calculator had a limited programming memory and an even more limited programming user interface.
 Those days it was the state of the art, but at present it seems masochism to create programs that way.
