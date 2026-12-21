@@ -1,5 +1,6 @@
 from engine import *
 from tests._calculatorTest import CalculatorTestcase
+from engine.states import EnterExponent
         
 
 
@@ -60,6 +61,36 @@ class TestManualSection4(CalculatorTestcase):
         self._testDisplay(clc, CF_notationModeEng, 6, "12.34500-03")
             
             
+    def test_page_71(self):
+        clc = self.calculator(0.012345)            
+        self._testDisplay(clc, CF_notationModeEng, 2, "12.3    -03")
+        
+        clc = self.calculator(95600)            
+        self._testDisplay(clc, CF_notationModeFix, 4, "95,600.0000")
+        clc.executeSequence([6.0222, CF_enterExponent, CF_number_2, CF_number_6])
+        self.assertEqual(clc.primaryDisplay().strip(), "6.0222   26")
+        self.assertEqual(clc.x, 6.0222E26)
+        self.assertEqual(clc.primaryDisplay().strip(), "6.0222   26")
+        clc.execute(CF_operatorDiv)
+        self.assertEqual(clc.primaryDisplay().strip(), "1.5875  -22")
+        
+        clc.executeSequence([6.6262, CF_enterExponent, CF_changeSign, CF_number_3, CF_number_4, CF_enter, 50, CF_operatorMul])
+        self.assertEqual(clc.x, 3.3131E-32)
+        self.assertEqual(clc.primaryDisplay().strip(), "3.3131  -32")
+    
+    
+    def test_page_72(self):
+        clc = self.calculator()
+        clc.executeSequence([123456789.8, CF_enterExponent])
+        self.assertIsInstance(clc.state, EnterExponent)
+            
+        clc.executeSequence(CF_pi, CF_showMantissa)
+        self.assertEqual(clc.primaryDisplay().strip(), "3141592654")
+        
+        
+        
+        
+
             
             
 if __name__ == '__main__':

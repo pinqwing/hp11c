@@ -6,7 +6,7 @@ from engine.calculatorFunction import (CF_enterExponent, CF_decimalPoint,
 from engine.calculatorFunction.arithmeticFunction import (CF_changeSign,
     CF_operatorPlus, CF_operatorMin, CF_operatorMul, CF_operatorDiv,
     CF_randomNumber)
-from engine.const import ShiftMode
+from engine.const import ShiftMode, Number
 
 
 DISPLAY_SIZE = 11
@@ -152,13 +152,22 @@ class EnterExponent(CalculatorState):
     
     def __init__(self, calculator):
         super().__init__(calculator)
-        self.mantisse  = calculator.x 
-        self.exponent  = 0
-        self.formatter = EnterExponentFormat(self.mantisse, size = DISPLAY_SIZE)
+        self.mantisse   = calculator.x 
+        self.exponent   = 0
+        self.factorEx   = 1
+        self.formatter  = EnterExponentFormat(self.mantisse, size = DISPLAY_SIZE)
+        
+        
+    def toString(self):
+        return self.formatter.toString(self.getExponent()) # mantisse alread known from __init__()
         
         
     def value(self):
-        return self.mantisse * (10**self.exponent)
+        return self.mantisse * Number(10**(self.getExponent()))
+        
+        
+    def getExponent(self):
+        return self.factorEx * self.exponent
         
         
     def addToInput(self, s):
@@ -174,7 +183,7 @@ class EnterExponent(CalculatorState):
             return
 
         elif function == CF_changeSign:
-            self.exponent *= -1
+            self.factorEx *= -1
 
         elif function.numeric:
             function.execute(self)

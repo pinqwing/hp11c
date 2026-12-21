@@ -6,7 +6,7 @@ from tests._calculatorTest import CalculatorTestcase
 from engine.const import Number
 
 
-class TestStatisticalFunctions(CalculatorTestcase):
+class TestManualStatistical(CalculatorTestcase):
     #          Y      X
     data = ((1.761, 5.552),
             (1.775, 5.963),

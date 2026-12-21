@@ -55,7 +55,9 @@ class HP11C(Stack):
         self.state.handleFunction(function)
         
         
-    def executeSequence(self, functions):
+    def executeSequence(self, functions, *args):
+        if args: functions = [functions] + list(args)
+        
         for function in functions:
             if isinstance(function, numbers.Number):
                 self.enter(function)

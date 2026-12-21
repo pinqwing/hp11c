@@ -250,7 +250,7 @@ class CF_showMantissa(CalculatorFunction):
 
     @classmethod
     def __exec__(cls, this):
-        this.prefixed = True
+        this.setPrefixed()
          
         
 CalculatorFunction.registerSubclasses()

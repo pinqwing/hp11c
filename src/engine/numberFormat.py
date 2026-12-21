@@ -31,7 +31,10 @@ class NumberFormat:
         
     def toString(self, x: Number, precision = -1, mode = DisplayMode.default):
         x = Number(x)
-        if precision < 0: precision = self.precision
+        if precision < 0:
+            precision = self.precision
+        if mode == DisplayMode.default: 
+            mode = self.mode
             
         match mode:
             case DisplayMode.fixed:         result =  self._asFixed(x, precision)
@@ -47,14 +50,14 @@ class NumberFormat:
     def _asFixed(self, x: Number, precision):
         if abs(x) < 1E10: 
             number = f"{x: #_.{precision}f}" 
-            # lengte moeilijk te bepalen door interpunctie
-            count = 0
-            for i, c in enumerate(number):
-                if c in DIGITS:
-                    count += 1
-                    if count >= self.size:
-                        break 
-            return number[:i+1]
+            if any([n in number for n in "123456789"]): # switch to SCI if 0.000...
+                count = 0       # length hard to determine because of interpunction
+                for i, c in enumerate(number):
+                    if c in DIGITS:
+                        count += 1
+                        if count >= self.size:
+                            break 
+                return number[:i+1]
             
         return self._asScientific(x, precision)
 
@@ -74,7 +77,7 @@ class NumberFormat:
         exponent   -= dec
         precision  -= dec 
         exponent    = f"{int(exponent): 03d}"
-        mantisse    = f"{float(digits) * (10**dec): #.{max(0, precision)}f}"
+        mantisse    = f"{Number(digits) * (10**dec): #.{max(0, precision)}f}"
         return self._reformat(mantisse, exponent)
 
 
@@ -90,11 +93,12 @@ class EnterExponentFormat(NumberFormat):
     def __init__(self, mantisse, *args, **kwargs):
         super().__init__(*args, **kwargs)
         width         = self.size -3
-        self.mantisse = f"{mantisse:< {width}}"     
+        self.mantisse = f"{mantisse: #.{self.precision}f}"
         
-    def toString(self, exponent: int, *ignored, **alsoIgnored):
+        
+    def toString(self, exponent: int):
         exponent    = f"{int(exponent): 03d}"
-        return self._reformat(str(self.mantisse), exponent)
+        return self._reformat(self.mantisse, exponent)
 
 
 if __name__ == '__main__':
